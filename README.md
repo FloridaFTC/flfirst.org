@@ -1,0 +1,105 @@
+# Florida FIRST Tech Challenge website
+
+The site is built with Python and Jinja, then deployed to GitHub Pages by
+GitHub Actions. In the repository's Pages settings, select **GitHub Actions**
+as the build and deployment source.
+
+The Python build fetches the seasons, region, news, events, and leagues APIs
+from `ftcregion.com` and combines their JSON responses under the keys
+`seasons`, `region`, `news`, `events`, and `leagues`. Jinja renders the pages at
+build time. If the APIs require bearer-token authentication, set the repository
+secret `DATA_API_TOKEN`; otherwise it can be omitted.
+
+Set the repository variable `PUBLISHED_SITE_URL` to the published site's base
+URL (for example, `https://example.github.io/project`). The workflow reads
+`.data-hash` from that URL and compares it with the freshly built site's hash.
+If the hashes match, scheduled and manual runs skip deployment. If the URL is
+unset or the check fails, the workflow assumes this is the first deployment.
+Pushes that change the site source always deploy, so template and code changes
+are published even when the API data is unchanged.
+
+The workflow runs daily at 06:23 UTC and can also be started manually. It fetches
+JSON, hashes a compact representation with object keys sorted, renders the
+templates, and deploys the generated `docs/` artifact without committing it to
+the repository. The hash preserves the source array order; event and news lists
+are sorted by their dates for display.
+
+The generated site uses directory-based routes: `/`, `/leagues/`, `/events/`,
+`/start/`, and `/get-involved/`. Jinja renders pages and copies shared CSS and
+JavaScript from `static/` into `docs/assets/`. The build fetches and hashes
+season, region, news, event, and league data; templates render the pages and
+content at build time. Lightweight browser JavaScript selects the next
+Monday–Sunday event week on the homepage, filters the full schedule by league,
+and enhances the league directory. New API content appears after the next
+build, while the homepage's upcoming-event view advances as dates pass.
+
+## Audience pathways
+
+- Families can learn what FTC is, find their local league, and contact the
+  Florida Program Delivery Partner from **Start a team**.
+- Coaches get a registration and event-readiness checklist, with official
+  Florida and FIRST guidance linked where requirements may change.
+- Teams and families can browse the generated schedule and recent program news.
+- Volunteers can explore event roles and current FIRST volunteer guidance.
+- Sponsors can review Florida's team-, league-, and program-level support
+  options and contact program leadership.
+
+Florida FTC is administered by the Orlando Robotics Foundation. The site uses
+the public program contact, AJ Foster (`afoster@firstpartners.org`), for
+team-connection, volunteer, and sponsor inquiries. Season-specific details are
+linked to the official documentation rather than duplicated where possible.
+
+## Research sources and content notes
+
+The site content was checked against official resources on 2026-10-31:
+
+- [Florida FIRST](https://flfirst.org/) — public program, leagues, events, and
+  team information.
+- [Florida FTC program overview](https://docs.flfirst.org/overview/) and
+  [team getting-started guide](https://docs.flfirst.org/teams/getting-started/)
+  — local structure, team setup, and Florida terminology.
+- [Florida event types](https://docs.flfirst.org/teams/event-types/) and
+  [event checklist](https://docs.flfirst.org/teams/event-checklist/) — event
+  progression and event readiness.
+- [Florida sponsor guide](https://docs.flfirst.org/sponsors/home/) — team,
+  league, and program sponsorship.
+- [FIRST Tech Challenge](https://www.firstinspires.org/programs/ftc/) and
+  [FIRST volunteer opportunities](https://www.firstinspires.org/ways-to-help/volunteer)
+  — program-wide information and volunteer guidance.
+- The [Florida Region Manager](https://ftcregion.com/) supplies current
+  season/news/events data to the build.
+
+FIRST registration and Florida event registration are separate. Florida
+League Meets and tournaments require teams to be Event Ready, including two
+registered adult coaches who complete the applicable FIRST Youth Protection
+Program screening steps. Registration prices are intentionally not hard-coded:
+the Florida documentation has displayed differing amounts, so teams should
+confirm current fees through the linked official resources.
+
+Florida documentation and the Region Manager API can reflect different points
+in the changing league setup. The website renders the league list and counts
+returned by the Region Manager API rather than freezing that changing list
+into the templates.
+
+The hero currently uses an illustrated image placeholder. Replace it with a
+wide, candid match photograph showing robots on the field and student drive
+teams in the stands or drive-team area. Additional useful images would be a
+students-at-work pit photo and a volunteer supporting an event. Confirm media
+release permission before publishing photos of students.
+
+To build locally, create a virtual environment and install the dependencies:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python scripts/build_site.py
+```
+
+Run the local build tests with:
+
+```sh
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+`docs/.data-hash` is the hash of the JSON used for the currently published
+site. The generated `docs/` folder should not be edited directly.

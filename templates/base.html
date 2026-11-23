@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="source-data-hash" content="{{ data_hash }}">
+    <meta name="theme-color" content="#0a1428">
+    <meta name="description" content="{% block description %}Florida FIRST Tech Challenge connects students, teams, leagues, and events across the state.{% endblock %}">
+    <title>{% block title %}Florida FIRST Tech Challenge{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ page_dir }}/assets/site.css">
+    <script src="{{ page_dir }}/assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href="{{ page_dir }}/" aria-label="Florida FIRST Tech Challenge home">
+          <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M12 2.5 22 21H2z"/>
+          </svg>
+          <span>Florida <em>FIRST</em> Tech Challenge</span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+          <span class="sr-only">Open menu</span>
+          <span class="nav-toggle__bar" aria-hidden="true"></span>
+          <span class="nav-toggle__bar" aria-hidden="true"></span>
+          <span class="nav-toggle__bar" aria-hidden="true"></span>
+        </button>
+        <nav class="site-nav" id="site-nav" data-nav aria-label="Primary">
+          <a class="site-nav__link" href="{{ page_dir }}/" {% if active_page == "index" %}aria-current="page"{% endif %}>Home</a>
+          <a class="site-nav__link" href="{{ page_dir }}/leagues/" {% if active_page == "leagues" %}aria-current="page"{% endif %}>Leagues</a>
+          <a class="site-nav__link" href="{{ page_dir }}/events/" {% if active_page == "events" %}aria-current="page"{% endif %}>Events</a>
+          <a class="site-nav__link" href="{{ page_dir }}/start/" {% if active_page == "start" %}aria-current="page"{% endif %}>Start a team</a>
+          <a class="site-nav__link" href="{{ page_dir }}/get-involved/" {% if active_page == "involved" %}aria-current="page"{% endif %}>Get involved</a>
+          <a class="btn btn--primary btn--sm site-nav__cta" href="{{ page_dir }}/get-involved/#contact">Contact us</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <a class="brand brand--footer" href="{{ page_dir }}/">
+          <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M12 2.5 22 21H2z"/>
+          </svg>
+          <span>Florida <em>FIRST</em> Tech Challenge</span>
+        </a>
+        <nav class="site-footer__nav" aria-label="Footer">
+          <a href="{{ page_dir }}/leagues/">Leagues</a>
+          <a href="{{ page_dir }}/events/">Events</a>
+          <a href="{{ page_dir }}/start/">Start a team</a>
+          <a href="{{ page_dir }}/get-involved/">Get involved</a>
+          <a href="https://docs.flfirst.org" target="_blank" rel="noopener">Program guides</a>
+        </nav>
+        <p>Florida has {{ league_count }} {{ league_word }}. <a href="https://www.firstinspires.org/" target="_blank" rel="noopener">Learn about FIRST</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

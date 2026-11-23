@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Leagues | Florida FTC{% endblock %}
+{% block description %}Explore Florida FIRST Tech Challenge leagues, locations, and team and event counts.{% endblock %}
+
+{% block content %}
+  <section class="section section--dark league-finder" aria-labelledby="league-title">
+    <div class="container">
+      <header class="section__head section__head--light">
+        <p class="eyebrow">Florida’s community</p>
+        <h1 id="league-title">Find your league.</h1>
+        <p class="lede lede--dark">Select a marker or league name to preview details. Map locations are approximate; use the complete listing below for each league’s information.</p>
+      </header>
+      <div class="league-finder__layout">
+        <figure class="fl-map-panel">
+          <svg class="fl-map" viewBox="0 0 176 148" role="img" aria-labelledby="fl-map-title fl-map-desc">
+            <title id="fl-map-title">Approximate Florida league locations</title>
+            <desc id="fl-map-desc">A stylized outline of Florida with numbered, selectable league markers.</desc>
+            <path class="fl-map__land" d="M10 14 26 9 52 6 78 7 100 10 114 11 123 14 129 22 137 33 144 46 151 54 147 61 151 69 157 79 159 88 155 98 149 106 141 115 133 112 128 104 123 94 118 88 113 80 109 72 104 63 98 51 94 41 87 32 78 26 68 24 56 20 47 23 38 20 26 20 16 18 Z"/>
+            <path class="fl-map__keys" d="M139 116 C 134 121, 129 125, 124 128 C 120 130, 117 132, 115 134"/>
+            <text class="fl-map__label" x="30" y="66">GULF OF</text>
+            <text class="fl-map__label" x="30" y="74">MEXICO</text>
+            <text class="fl-map__label" x="140" y="26">ATLANTIC</text>
+            <text class="fl-map__label" x="140" y="34">OCEAN</text>
+            {% for league in leagues %}
+              <g class="league-marker" data-league-select="{{ loop.index0 }}" transform="translate({{ league.map_x }} {{ league.map_y }})" role="button" tabindex="0" aria-label="Select {{ league.name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+                <circle r="7"/>
+                <text y="2.7">{{ loop.index }}</text>
+                <title>{{ league.name }}</title>
+              </g>
+            {% endfor %}
+          </svg>
+          <figcaption class="fl-map-panel__caption">Approximate league areas · Select a marker or name</figcaption>
+        </figure>
+        <div class="league-selector">
+          <h2 class="league-selector__title">Choose a league</h2>
+          {% if leagues %}
+            <div class="league-selector__options" role="group" aria-label="Select a league">
+              {% for league in leagues %}
+                <button class="league-selector__option" type="button" data-league-select="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+                  <span>{{ loop.index }}</span>{{ league.name }}
+                </button>
+              {% endfor %}
+            </div>
+            {% set selected = leagues[0] %}
+            <div class="league-preview" data-league-preview aria-live="polite">
+              <p class="league-preview__eyebrow">Selected league</p>
+              <h3 data-league-preview-name>{{ selected.name }}</h3>
+              <p data-league-preview-location>{{ selected.location }}</p>
+              <p class="league-preview__stats"><span data-league-preview-teams>{{ selected.stats.team_count }}</span> teams · <span data-league-preview-events>{{ selected.stats.event_count }}</span> events</p>
+              <a class="text-link" data-league-preview-link href="#league-0">View full league details <span aria-hidden="true">↓</span></a>
+            </div>
+          {% else %}
+            <p class="empty-state">League information is not available yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="all-leagues-title">
+    <div class="container">
+      <header class="section__head">
+        <p class="eyebrow">League directory</p>
+        <h2 id="all-leagues-title">All Florida leagues.</h2>
+        <p class="lede">Compare locations, team counts, and event counts from the latest regional data.</p>
+      </header>
+      {% if leagues %}
+        <div class="league-grid">
+          {% for league in leagues %}
+            <article class="card league-card" id="league-{{ loop.index0 }}" data-team-count="{{ league.stats.team_count }}" data-event-count="{{ league.stats.event_count }}">
+              <p class="league-card__number">League {{ loop.index }}</p>
+              <h3>{{ league.name }}</h3>
+              <p class="league-card__location">{{ league.location }}</p>
+              <p class="league-card__stats">{{ league.stats.team_count }} teams · {{ league.stats.event_count }} events</p>
+              {% if league.remote %}<p class="tag">Remote league</p>{% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state">League information is not available yet.</p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Get Involved | Florida FTC{% endblock %}
+{% block description %}Explore ways to coach, volunteer, and support FIRST Tech Challenge teams in Florida.{% endblock %}
+
+{% block content %}
+  <section class="section section--alt page-intro">
+    <div class="container">
+      <p class="eyebrow">Many ways to make an impact</p>
+      <h1>Help students go further.</h1>
+      <p class="lede">Florida FIRST Tech Challenge depends on a community of coaches, mentors, volunteers, schools, and supporters. You do not need to be an engineer to help.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pathways-title">
+    <div class="container">
+      <header class="section__head">
+        <p class="eyebrow">Choose your path</p>
+        <h2 id="pathways-title">Bring what you know.</h2>
+        <p class="lede">Time, expertise, space, and funding can all make a difference to a team.</p>
+      </header>
+      <div class="card-grid card-grid--3">
+        <article class="card">
+          <p class="card__number">COACH · MENTOR</p>
+          <h3>Help a team learn</h3>
+          <p>Guide students as they design, build, program, document, and share their work. Coaches organize the experience; mentors offer skills and encouragement.</p>
+          <a class="text-link" href="{{ page_dir }}/start/">Start with the team checklist <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="card" id="volunteer">
+          <p class="card__number">EVENT VOLUNTEER</p>
+          <h3>Make competition happen</h3>
+          <p>Events need people in many roles, from welcoming teams and keeping matches on schedule to judging, refereeing, and supporting the field. Role-specific training or screening may apply.</p>
+          <a class="text-link" href="https://www.firstinspires.org/ways-to-help/volunteer" target="_blank" rel="noopener">Explore FIRST volunteer roles <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="card" id="sponsor">
+          <p class="card__number">SPONSOR · DONOR</p>
+          <h3>Invest in student opportunity</h3>
+          <p>Choose to support an individual team, a local league, or Florida-wide programming such as the state championship. Contributions can help with equipment, event access, travel, and outreach.</p>
+          <a class="text-link" href="https://docs.flfirst.org/sponsors/home/" target="_blank" rel="noopener">See Florida sponsorship options <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="volunteer-steps-title">
+    <div class="container">
+      <div class="start-layout">
+        <div>
+          <header class="section__head">
+            <p class="eyebrow">For volunteers</p>
+            <h2 id="volunteer-steps-title">Start with your interests.</h2>
+          </header>
+          <ol class="steps">
+            <li class="step"><span class="step__number">1</span><div><h3>Choose how you would like to help</h3><p>Share your time with a team, support an event, or bring a professional skill to students.</p></div></li>
+            <li class="step"><span class="step__number">2</span><div><h3>Learn the role requirements</h3><p>Training and screening requirements depend on the role. Review the current FIRST guidance before volunteering.</p></div></li>
+            <li class="step"><span class="step__number">3</span><div><h3>Connect locally</h3><p>Ask Florida program leadership about upcoming events and where your help is needed. The FIRST volunteer portal is used for some event roles.</p></div></li>
+          </ol>
+        </div>
+        <aside class="start-aside">
+          <div class="start-cta">
+            <p class="eyebrow">For organizations</p>
+            <h2>Make room for more teams.</h2>
+            <p>Schools, libraries, community groups, and businesses can help by hosting a team, sharing equipment, sponsoring participation, or connecting students with mentors.</p>
+            <a class="text-link" href="https://docs.flfirst.org" target="_blank" rel="noopener">Read Florida program resources <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="card card--padded">
+            <p class="eyebrow">For families</p>
+            <h2>Curious about joining?</h2>
+            <p>Explore the season and find the league nearest your community.</p>
+            <a class="btn btn--primary" href="{{ page_dir }}/leagues/">Find a Florida league</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="contact" aria-labelledby="contact-title">
+    <div class="container contact-panel">
+      <div>
+        <p class="eyebrow eyebrow--light">Let’s make it happen</p>
+        <h2 id="contact-title">Have something to offer?</h2>
+        <p class="lede lede--dark">Florida FTC is administered by the Orlando Robotics Foundation. Contact Program Delivery Partner AJ Foster to discuss volunteering, team support, or a partnership. If you are a sponsor, the program can help connect you with teams.</p>
+        <p class="contact-panel__email">Email <a href="mailto:afoster@firstpartners.org">afoster@firstpartners.org</a></p>
+      </div>
+      <div class="contact-panel__actions">
+        <a class="btn btn--primary" href="mailto:afoster@firstpartners.org?subject=Florida%20FTC%20volunteer%20or%20sponsorship%20inquiry">Email AJ Foster</a>
+        <a class="btn btn--ghost-light" href="https://docs.flfirst.org/sponsors/home/" target="_blank" rel="noopener">Florida sponsor guide <span aria-hidden="true">↗</span></a>
+        <a class="text-link contact-panel__resource" href="https://docs.flfirst.org/overview/" target="_blank" rel="noopener">Program overview <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

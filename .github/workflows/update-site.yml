@@ -1,0 +1,84 @@
+name: Update site
+
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/update-site.yml"
+      - "requirements.txt"
+      - "scripts/**"
+      - "static/**"
+      - "templates/**"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: python3 -m pip install -r requirements.txt
+
+      - name: Run tests
+        run: python3 -m unittest discover -s tests
+
+      - name: Fetch data and build the site
+        run: python3 scripts/build_site.py
+        env:
+          DATA_API_TOKEN: ${{ secrets.DATA_API_TOKEN }}
+
+      - name: Check whether deployment is needed
+        id: deployment_check
+        env:
+          PUBLISHED_SITE_URL: ${{ vars.PUBLISHED_SITE_URL }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            echo "Site source changed; deployment is required."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          elif [[ -z "$PUBLISHED_SITE_URL" ]]; then
+            echo "PUBLISHED_SITE_URL is unset; assuming this is the first deployment."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          elif published_hash="$(curl --fail --silent --show-error --location --max-time 15 \
+            "${PUBLISHED_SITE_URL%/}/.data-hash" 2>/dev/null)"; then
+            current_hash="$(cat docs/.data-hash)"
+            if [[ "$published_hash" == "$current_hash" ]]; then
+              echo "Published data is unchanged; skipping deployment."
+              echo "deploy=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "Published data changed; deployment is required."
+              echo "deploy=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "Could not read the published hash; assuming this is the first deployment."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload Pages artifact
+        if: steps.deployment_check.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.deployment_check.outputs.deploy == 'true'
+        uses: actions/deploy-pages@v5
+        environment:
+          name: github-pages
+          url: ${{ steps.deployment.outputs.page_url }}

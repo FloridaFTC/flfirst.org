@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros/event_card.html" import render_event_card %}
+
+{% block title %}Events | Florida FTC{% endblock %}
+{% block description %}Browse the full current-season Florida FIRST Tech Challenge event schedule by league.{% endblock %}
+
+{% block content %}
+  <section class="section section--alt page-intro">
+    <div class="container">
+      <p class="eyebrow">Season calendar</p>
+      <h1>Florida events.</h1>
+      <p class="lede">The complete current-season schedule, with event information sourced at build time.</p>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="full-schedule-title">
+    <div class="container">
+      <header class="section__head section__head--split">
+        <div>
+          <p class="eyebrow">Full schedule</p>
+          <h2 id="full-schedule-title">{{ events|length }} events this season.</h2>
+        </div>
+        {% if event_leagues %}
+          <div class="event-filter">
+            <label for="event-league-filter">Filter by league</label>
+            <select id="event-league-filter" data-event-league-filter>
+              <option value="all">All leagues</option>
+              {% for league_name in event_leagues %}
+                <option value="{{ league_name }}">{{ league_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+      </header>
+      <p class="event-status" data-event-filter-status role="status" aria-live="polite"></p>
+      {% if events %}
+        <div class="event-grid event-grid--full" data-event-list>
+          {% for event in events %}
+            {{ render_event_card(event) }}
+          {% endfor %}
+        </div>
+        <p class="empty-state" data-event-filter-empty hidden>No events match this league.</p>
+      {% else %}
+        <p class="empty-state">Event information is not available yet.</p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% from "macros/event_card.html" import render_event_card %}
+
+{% block title %}Florida FIRST Tech Challenge | Robotics for everyone{% endblock %}
+{% block description %}Discover Florida FIRST Tech Challenge teams, leagues, events, and ways to get involved.{% endblock %}
+
+{% block content %}
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow eyebrow--light">FIRST Tech Challenge · Florida</p>
+        <h1 id="hero-title">A sport for <span class="accent">engineers.</span></h1>
+        <p class="lede lede--dark">
+          Students across Florida design, build, and program robots, then work together
+          in alliances to play a new game each season. Bring your curiosity; there is a
+          place for every kind of teammate.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="{{ page_dir }}/start/">Start a team</a>
+          <a class="btn btn--ghost-light" href="{{ page_dir }}/leagues/">Find your league</a>
+        </div>
+        <p class="hero__season">
+          {{ current_season.name }} season
+          {% if current_season.kickoff %}
+            · Kickoff <time datetime="{{ current_season.kickoff }}">{{ current_season.kickoff|date_label }}</time>
+          {% endif %}
+        </p>
+      </div>
+      <figure class="media-ph media-ph--hero" role="img" aria-label="Illustration placeholder for a FIRST Tech Challenge match">
+        <svg class="media-ph__art" viewBox="0 0 480 270" aria-hidden="true" focusable="false">
+          <path d="M116 185h248M151 185v-56h178v56M180 129V91h120v38M203 91V67h74v24M240 67V43m-14 8 14-8 14 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="200" cy="151" r="13" fill="currentColor"/>
+          <circle cx="280" cy="151" r="13" fill="currentColor"/>
+          <path d="M94 205c48-35 88-48 146-48s98 13 146 48" fill="none" stroke="var(--orange-hi)" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round"/>
+        </svg>
+        <figcaption class="media-ph__label">Build together. Compete together.</figcaption>
+      </figure>
+    </div>
+    <div class="container">
+      <dl class="stats" aria-label="Florida FIRST Tech Challenge by the numbers">
+        <div class="stat"><dt>Teams statewide</dt><dd>{{ stats.team_count }}</dd></div>
+        <div class="stat"><dt>Local leagues</dt><dd>{{ league_count }}</dd></div>
+        <div class="stat"><dt>Events this season</dt><dd>{{ events|length }}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="about" aria-labelledby="about-title">
+    <div class="container">
+      <header class="section__head">
+        <p class="eyebrow">01 · The program</p>
+        <h2 id="about-title">Robots are the hook.<br>Confidence is the outcome.</h2>
+        <p class="lede">
+          FIRST Tech Challenge is a team-based robotics program where students learn by
+          designing, building, programming, and competing. There is room for builders,
+          coders, organizers, communicators, and curious beginners.
+        </p>
+      </header>
+      <div class="card-grid card-grid--3">
+        <article class="card">
+          <span class="card__number" aria-hidden="true">01</span>
+          <h3>Build and program</h3>
+          <p>Turn ideas into a working robot through hands-on design, problem-solving, and iteration.</p>
+        </article>
+        <article class="card">
+          <span class="card__number" aria-hidden="true">02</span>
+          <h3>Compete in alliances</h3>
+          <p>Team up for fast-paced matches, learn from each challenge, and celebrate gracious competition.</p>
+        </article>
+        <article class="card">
+          <span class="card__number" aria-hidden="true">03</span>
+          <h3>Grow beyond the robot</h3>
+          <p>Practice communication, collaboration, and leadership alongside technical skills.</p>
+        </article>
+      </div>
+      <div class="program-ladder" aria-label="FIRST robotics programs">
+        <a class="program-ladder__item" href="https://www.firstinspires.org/robotics/fll" target="_blank" rel="noopener">
+          <span>Explore</span><strong>FIRST LEGO League</strong>
+        </a>
+        <a class="program-ladder__item program-ladder__item--featured" href="https://www.firstinspires.org/programs/ftc/" target="_blank" rel="noopener">
+          <span>Florida’s program</span><strong>FIRST Tech Challenge</strong>
+        </a>
+        <a class="program-ladder__item" href="https://www.firstinspires.org/robotics/frc" target="_blank" rel="noopener">
+          <span>Go further</span><strong>FIRST Robotics Competition</strong>
+        </a>
+      </div>
+      <aside class="callout">
+        <p><strong>New to FTC?</strong> We can help you find a nearby league and understand the first steps to starting a team.</p>
+        <a class="text-link" href="{{ page_dir }}/start/">How to get started <span aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="season" aria-labelledby="season-title">
+    <div class="container">
+      <header class="section__head">
+        <p class="eyebrow">02 · The season</p>
+        <h2 id="season-title">From kickoff to the championship.</h2>
+        <p class="lede">Teams progress through Florida league events, then league tournaments, the Florida Championship, and potentially the FIRST Championship.</p>
+      </header>
+      <ol class="timeline">
+        <li class="timeline__stop"><p class="timeline__when">September</p><h3>Kickoff</h3><p>The new game is revealed and teams begin planning.</p></li>
+        <li class="timeline__stop"><p class="timeline__when">Fall</p><h3>Scrimmages</h3><p>Practice, test ideas, and learn the rhythm of event day.</p></li>
+        <li class="timeline__stop"><p class="timeline__when">Nov – Jan</p><h3>League meets</h3><p>Teams compete locally and build experience throughout the season.</p></li>
+        <li class="timeline__stop"><p class="timeline__when">Winter</p><h3>League tournaments</h3><p>Teams compete for awards and a chance to advance.</p></li>
+        <li class="timeline__stop timeline__stop--highlight"><p class="timeline__when">Spring</p><h3>Florida Championship</h3><p>Teams from across the state meet for the season’s capstone event.</p></li>
+        <li class="timeline__stop"><p class="timeline__when">After the season</p><h3>World stage</h3><p>Advancing teams can take their season further at FIRST events.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="events" aria-labelledby="home-events-title">
+    <div class="container">
+      <header class="section__head section__head--split">
+        <div>
+          <p class="eyebrow">03 · Season calendar</p>
+          <h2 id="home-events-title">The next event week.</h2>
+          <p class="lede">See the next group of events scheduled in the same Monday–Sunday week.</p>
+        </div>
+        <a class="btn btn--ghost" href="{{ page_dir }}/events/">View the full schedule</a>
+      </header>
+      <p class="event-status" data-home-event-status role="status" aria-live="polite"></p>
+      <div class="event-grid" data-home-event-list>
+        {% for event in events %}
+          {{ render_event_card(event, true) }}
+        {% endfor %}
+      </div>
+      <p class="empty-state" data-home-event-empty hidden>No upcoming events are listed for this season.</p>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="news" aria-labelledby="news-title">
+    <div class="container">
+      <header class="section__head">
+        <p class="eyebrow">04 · Latest news</p>
+        <h2 id="news-title">From the program.</h2>
+      </header>
+      {% if news %}
+        <div class="news-grid">
+          {% for item in news %}
+            <article class="card news-card">
+              <p class="news-card__date"><time datetime="{{ item.sent_at }}">{{ item.sent_at|date_time_label }}</time></p>
+              <h3><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.subject }}</a></h3>
+              <p>{{ item.preview_text }}</p>
+            </article>
+          {% endfor %}
+        </div>
+        <p class="section__more"><a class="text-link" href="https://ftcregion.com/s/{{ current_season.year }}/r/fl/messages" target="_blank" rel="noopener">Read the news archive <span aria-hidden="true">→</span></a></p>
+      {% else %}
+        <p class="empty-state">There is no news available yet.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="section section--dark" id="get-involved" aria-labelledby="get-involved-title">
+    <div class="container">
+      <header class="section__head section__head--light">
+        <p class="eyebrow">05 · Get involved</p>
+        <h2 id="get-involved-title">There’s a place for you here.</h2>
+        <p class="lede lede--dark">Coach, volunteer, or help make more student experiences possible.</p>
+      </header>
+      <div class="card-grid card-grid--3">
+        <article class="card card--dark"><h3>Start a team</h3><p>Bring students together and take the first steps into the program.</p><a class="text-link" href="{{ page_dir }}/start/">Explore the checklist <span aria-hidden="true">→</span></a></article>
+        <article class="card card--dark"><h3>Volunteer</h3><p>Help teams learn, or support a local event as a judge, referee, or event-day volunteer.</p><a class="text-link" href="{{ page_dir }}/get-involved/#volunteer">Find a role <span aria-hidden="true">→</span></a></article>
+        <article class="card card--dark"><h3>Support a team</h3><p>Help make equipment, competition, and outreach possible for students.</p><a class="text-link" href="{{ page_dir }}/get-involved/#sponsor">Explore ways to support <span aria-hidden="true">→</span></a></article>
+      </div>
+      <p class="section__more"><a class="text-link" href="{{ page_dir }}/get-involved/">Explore all the ways to get involved <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+{% endblock %}
