@@ -19,7 +19,7 @@
           <p class="eyebrow">Full schedule</p>
           <h2 id="full-schedule-title">{{ events|length }} events this season.</h2>
         </div>
-        {% if event_leagues %}
+        {% if event_leagues|length %}
           <div class="event-filter">
             <label for="event-league-filter">Filter by league</label>
             <select id="event-league-filter" data-event-league-filter>
@@ -32,7 +32,7 @@
         {% endif %}
       </header>
       <p class="event-status" data-event-filter-status role="status" aria-live="polite"></p>
-      {% if events %}
+      {% if events|length %}
         <div class="event-grid event-grid--full" data-event-list>
           {% for event in events %}
             {{ render_event_card(event) }}

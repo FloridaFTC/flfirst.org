@@ -1,0 +1,19 @@
+{
+  "name": "florida-ftc-site",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build-site.js",
+    "watch": "node scripts/watch-site.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "nunjucks": "^3.2.4"
+  },
+  "devDependencies": {
+    "browser-sync": "^3.0.4"
+  }
+}

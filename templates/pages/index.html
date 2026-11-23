@@ -8,12 +8,17 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__copy">
-        <p class="eyebrow eyebrow--light">FIRST Tech Challenge · Florida</p>
-        <h1 id="hero-title">A sport for <span class="accent">engineers.</span></h1>
+        <nav class="eyebrow eyebrow--light hero__breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="https://www.firstinspires.org/" target="_blank" rel="noopener"><em>FIRST</em></a></li>
+            <li><a href="https://www.firstinspires.org/robotics/ftc" target="_blank" rel="noopener"><em>FIRST</em> Tech Challenge</a></li>
+            <li><a href="https://flfirst.org/" target="_blank" rel="noopener" aria-current="page">Florida</a></li>
+          </ol>
+        </nav>
+        <h1 id="hero-title"><span class="hero__title-line">Build robots. Build skills.</span><span class="accent">Build your future.</span></h1>
         <p class="lede lede--dark">
-          Students across Florida design, build, and program robots, then work together
-          in alliances to play a new game each season. Bring your curiosity; there is a
-          place for every kind of teammate.
+          Students across Florida design, build, and program robots to tackle a new challenge each season.
+          Then they compete and connect with the community.
         </p>
         <div class="btn-row">
           <a class="btn btn--primary" href="{{ page_dir }}/start/">Start a team</a>
@@ -135,7 +140,7 @@
         <p class="eyebrow">04 · Latest news</p>
         <h2 id="news-title">From the program.</h2>
       </header>
-      {% if news %}
+      {% if news|length %}
         <div class="news-grid">
           {% for item in news %}
             <article class="card news-card">

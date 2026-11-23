@@ -23,7 +23,7 @@
             <text class="fl-map__label" x="140" y="26">ATLANTIC</text>
             <text class="fl-map__label" x="140" y="34">OCEAN</text>
             {% for league in leagues %}
-              <g class="league-marker" data-league-select="{{ loop.index0 }}" transform="translate({{ league.map_x }} {{ league.map_y }})" role="button" tabindex="0" aria-label="Select {{ league.name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+              <g class="league-marker" data-league-select="{{ loop.index0 }}" transform="translate({{ league.map_x }} {{ league.map_y }})" role="button" tabindex="0" aria-label="Select {{ league.name }}" aria-pressed="{% if loop.first %}true{% else %}false{% endif %}">
                 <circle r="7"/>
                 <text y="2.7">{{ loop.index }}</text>
                 <title>{{ league.name }}</title>
@@ -34,10 +34,10 @@
         </figure>
         <div class="league-selector">
           <h2 class="league-selector__title">Choose a league</h2>
-          {% if leagues %}
+          {% if leagues|length %}
             <div class="league-selector__options" role="group" aria-label="Select a league">
               {% for league in leagues %}
-                <button class="league-selector__option" type="button" data-league-select="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+                <button class="league-selector__option" type="button" data-league-select="{{ loop.index0 }}" aria-pressed="{% if loop.first %}true{% else %}false{% endif %}">
                   <span>{{ loop.index }}</span>{{ league.name }}
                 </button>
               {% endfor %}
@@ -65,7 +65,7 @@
         <h2 id="all-leagues-title">All Florida leagues.</h2>
         <p class="lede">Compare locations, team counts, and event counts from the latest regional data.</p>
       </header>
-      {% if leagues %}
+      {% if leagues|length %}
         <div class="league-grid">
           {% for league in leagues %}
             <article class="card league-card" id="league-{{ loop.index0 }}" data-team-count="{{ league.stats.team_count }}" data-event-count="{{ league.stats.event_count }}">

@@ -7,10 +7,12 @@ on:
   push:
     paths:
       - ".github/workflows/update-site.yml"
-      - "requirements.txt"
+      - "package.json"
+      - "package-lock.json"
       - "scripts/**"
       - "static/**"
       - "templates/**"
+      - "tests/**"
 
 permissions:
   contents: read
@@ -28,22 +30,23 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-node@v6
         with:
-          python-version: "3.13"
+          node-version: "24"
+          cache: npm
 
       - name: Install dependencies
-        run: python3 -m pip install -r requirements.txt
+        run: npm ci
 
       - name: Run tests
-        run: python3 -m unittest discover -s tests
+        run: npm test
 
-      - name: Fetch data and build the site
-        run: python3 scripts/build_site.py
+      - name: Fetch API data
+        run: node scripts/build-site.js fetch "$RUNNER_TEMP/site-data.json"
         env:
           DATA_API_TOKEN: ${{ secrets.DATA_API_TOKEN }}
 
-      - name: Check whether deployment is needed
+      - name: Check whether a build is needed
         id: deployment_check
         env:
           PUBLISHED_SITE_URL: ${{ vars.PUBLISHED_SITE_URL }}
@@ -56,9 +59,9 @@ jobs:
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           elif published_hash="$(curl --fail --silent --show-error --location --max-time 15 \
             "${PUBLISHED_SITE_URL%/}/.data-hash" 2>/dev/null)"; then
-            current_hash="$(cat docs/.data-hash)"
+            current_hash="$(node scripts/build-site.js hash "$RUNNER_TEMP/site-data.json")"
             if [[ "$published_hash" == "$current_hash" ]]; then
-              echo "Published data is unchanged; skipping deployment."
+              echo "Published data is unchanged; skipping build and deployment."
               echo "deploy=false" >> "$GITHUB_OUTPUT"
             else
               echo "Published data changed; deployment is required."
@@ -68,6 +71,10 @@ jobs:
             echo "Could not read the published hash; assuming this is the first deployment."
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Build the site
+        if: steps.deployment_check.outputs.deploy == 'true'
+        run: node scripts/build-site.js build "$RUNNER_TEMP/site-data.json"
 
       - name: Upload Pages artifact
         if: steps.deployment_check.outputs.deploy == 'true'

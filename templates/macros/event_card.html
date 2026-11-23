@@ -1,10 +1,11 @@
 {% macro render_event_card(event, home=false) -%}
-  {% set league_name = event.league.name if event.league and event.league.name else "Statewide" %}
+  {% set league_name = "Statewide" %}
+  {% if event.league and event.league.name %}{% set league_name = event.league.name %}{% endif %}
   <article class="event-card{% if home %} event-card--compact{% endif %}"
            data-event-card
            data-event-league="{{ league_name }}"
            data-event-date-start="{{ event.date_start }}"
-           data-event-date-end="{{ event.date_end if event.date_end else event.date_start }}"
+           data-event-date-end="{% if event.date_end %}{{ event.date_end }}{% else %}{{ event.date_start }}{% endif %}"
            {% if home %}data-home-event-card{% endif %}>
     <div class="event-card__date">
       <time datetime="{{ event.date_start }}">{{ event.date_start|date_label }}</time>

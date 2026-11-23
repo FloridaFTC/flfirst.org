@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+'use strict';
+
+const crypto = require('node:crypto');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const nunjucks = require('nunjucks');
+
+const ROOT = path.resolve(__dirname, '..');
+const API_ENDPOINTS = {
+  seasons: 'https://ftcregion.com/api/meta/seasons',
+  region: 'https://ftcregion.com/api/r/fl',
+  news: 'https://ftcregion.com/api/r/fl/news',
+  events: 'https://ftcregion.com/api/r/fl/events',
+  leagues: 'https://ftcregion.com/api/r/fl/leagues',
+};
+const PAGES = {
+  'index.html': '.',
+  'leagues.html': 'leagues',
+  'events.html': 'events',
+  'start.html': 'start',
+  'involved.html': 'get-involved',
+};
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+async function fetchData({ fetchImpl = fetch, token = process.env.DATA_API_TOKEN } = {}) {
+  const headers = { Accept: 'application/json', 'User-Agent': 'github-actions-site-builder' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const data = {};
+  for (const [key, url] of Object.entries(API_ENDPOINTS)) {
+    const response = await fetchImpl(url, { headers, signal: AbortSignal.timeout(30_000) });
+    if (!response.ok) throw new Error(`${key} API request failed: HTTP ${response.status}`);
+    const payload = await response.json();
+    if (!isObject(payload) || payload.success !== true) {
+      throw new Error(`${key} API request failed: ${JSON.stringify(payload?.errors)}`);
+    }
+    if (!isObject(payload.data)) {
+      throw new Error(`${key} API response did not contain an object in 'data'.`);
+    }
+    data[key] = payload.data;
+  }
+  return data;
+}
+
+function canonicalJson(value) {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') {
+    return JSON.stringify(value);
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (isObject(value)) {
+    return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
+  }
+  throw new TypeError('Data contains a value that cannot be represented in JSON.');
+}
+
+function dataHash(data) {
+  return crypto.createHash('sha256').update(canonicalJson(data), 'utf8').digest('hex');
+}
+
+function collectionItems(payload, name) {
+  if (!isObject(payload) || !Array.isArray(payload[name])) {
+    throw new Error(`API data did not contain a '${name}' list.`);
+  }
+  return payload[name];
+}
+
+function formatDateLabel(value) {
+  const match = typeof value === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) throw new Error(`Invalid ISO date: ${value}`);
+  const [, year, month, day] = match;
+  const parsed = new Date(`${year}-${month}-${day}T00:00:00Z`);
+  if (Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== `${year}-${month}-${day}`) {
+    throw new Error(`Invalid ISO date: ${value}`);
+  }
+  return `${parsed.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' })} ${Number(day)}, ${year}`;
+}
+
+function formatDateTimeLabel(value) {
+  if (typeof value !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?$/.test(value) ||
+      Number.isNaN(Date.parse(value))) {
+    throw new Error(`Invalid ISO datetime: ${value}`);
+  }
+  return formatDateLabel(value.slice(0, 10));
+}
+
+function leagueMapPosition(league, index) {
+  const identity = `${league.name ?? ''} ${league.location ?? ''}`.toLowerCase();
+  const locations = [
+    [['aerocoast', 'panhandle', 'northwest'], [38, 19]],
+    [['northeast', 'north east', 'jacksonville'], [124, 20]],
+    [['south florida', 'miami'], [146, 103]],
+    [['first united', 'f.u.n', 'palm beach'], [150, 88]],
+    [['space coast', 'brevard'], [141, 63]],
+    [['orlando'], [130, 50]],
+    [['gulf coast', 'pinellas'], [105, 70]],
+    [['southwest', 'fort myers', 'naples'], [118, 88]],
+    [['robot', 'tampa', 'central florida'], [119, 62]],
+  ];
+  for (const [terms, point] of locations) {
+    if (terms.some(term => identity.includes(term))) return point;
+  }
+  return [42 + (index % 4) * 28, 38 + Math.floor(index / 4) * 24];
+}
+
+function compareStrings(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+async function renderSite(data, outputDir) {
+  const hash = dataHash(data);
+  const seasons = collectionItems(data.seasons, 'seasons');
+  const news = collectionItems(data.news, 'news');
+  const leagues = collectionItems(data.leagues, 'leagues');
+  const allEvents = collectionItems(data.events, 'events');
+  if (!isObject(data.region) || !isObject(data.region.stats)) {
+    throw new Error("Region API data did not contain a 'stats' object.");
+  }
+  const stats = data.region.stats;
+  if (!Object.hasOwn(stats, 'league_count')) throw new Error("Region stats did not contain 'league_count'.");
+  if (!seasons.length) throw new Error('Seasons API data did not contain any seasons.');
+  const currentSeason = seasons.reduce((latest, season) => season.year > latest.year ? season : latest);
+  const events = allEvents.filter(event => event.season === currentSeason.year)
+    .sort((a, b) => compareStrings(a.date_start, b.date_start));
+  const latestNews = [...news].sort((a, b) => compareStrings(b.sent_at, a.sent_at)).slice(0, 3);
+  const mappedLeagues = leagues.map((league, index) => {
+    const [map_x, map_y] = leagueMapPosition(league, index);
+    return { ...league, map_x, map_y };
+  });
+  const eventLeagues = [...new Set(events.map(event => event.league?.name || 'Statewide'))]
+    .sort((a, b) => compareStrings(a.toLowerCase(), b.toLowerCase()));
+  const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(path.join(ROOT, 'templates')), {
+    autoescape: true,
+    throwOnUndefined: false,
+  });
+  env.addFilter('date_label', formatDateLabel);
+  env.addFilter('date_time_label', formatDateTimeLabel);
+
+  await fs.mkdir(outputDir, { recursive: true });
+  await fs.rm(path.join(outputDir, 'assets'), { recursive: true, force: true });
+  await fs.cp(path.join(ROOT, 'static'), path.join(outputDir, 'assets'), { recursive: true });
+  for (const [template, route] of Object.entries(PAGES)) {
+    const pageDir = path.join(outputDir, route);
+    await fs.mkdir(pageDir, { recursive: true });
+    const html = env.render(`pages/${template}`, {
+      events, leagues: mappedLeagues, news: latestNews, event_leagues: eventLeagues,
+      region: data.region, stats, current_season: currentSeason,
+      league_count: stats.league_count,
+      league_word: stats.league_count === 1 ? 'league' : 'leagues',
+      page_dir: route === '.' ? '.' : '..',
+      active_page: path.parse(template).name, data_hash: hash,
+    });
+    await fs.writeFile(path.join(pageDir, 'index.html'), html, 'utf8');
+  }
+  await fs.rm(path.join(outputDir, 'app.js'), { force: true });
+  await fs.writeFile(path.join(outputDir, '.data-hash'), `${hash}\n`, 'ascii');
+  await fs.writeFile(path.join(outputDir, '.nojekyll'), '', 'ascii');
+}
+
+async function main(args) {
+  const [command = 'build', file, ...extra] = args;
+  if (extra.length || !['fetch', 'hash', 'build'].includes(command) ||
+      (command !== 'build' && !file)) {
+    throw new Error('Usage: node scripts/build-site.js [build [snapshot.json] | fetch snapshot.json | hash snapshot.json]');
+  }
+  if (command === 'fetch') {
+    const data = await fetchData();
+    await fs.writeFile(file, `${JSON.stringify(data)}\n`, 'utf8');
+  } else {
+    const data = file ? JSON.parse(await fs.readFile(file, 'utf8')) : await fetchData();
+    if (command === 'hash') console.log(dataHash(data));
+    else await renderSite(data, path.join(ROOT, 'docs'));
+  }
+}
+
+if (require.main === module) {
+  main(process.argv.slice(2)).catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { API_ENDPOINTS, canonicalJson, dataHash, fetchData, formatDateLabel, formatDateTimeLabel, leagueMapPosition, renderSite };

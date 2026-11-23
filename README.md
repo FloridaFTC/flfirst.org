@@ -1,31 +1,32 @@
 # Florida FIRST Tech Challenge website
 
-The site is built with Python and Jinja, then deployed to GitHub Pages by
+The site is built with Node.js and Nunjucks, then deployed to GitHub Pages by
 GitHub Actions. In the repository's Pages settings, select **GitHub Actions**
 as the build and deployment source.
 
-The Python build fetches the seasons, region, news, events, and leagues APIs
+The build fetches the seasons, region, news, events, and leagues APIs
 from `ftcregion.com` and combines their JSON responses under the keys
-`seasons`, `region`, `news`, `events`, and `leagues`. Jinja renders the pages at
+`seasons`, `region`, `news`, `events`, and `leagues`. Nunjucks renders the pages at
 build time. If the APIs require bearer-token authentication, set the repository
 secret `DATA_API_TOKEN`; otherwise it can be omitted.
 
 Set the repository variable `PUBLISHED_SITE_URL` to the published site's base
 URL (for example, `https://example.github.io/project`). The workflow reads
-`.data-hash` from that URL and compares it with the freshly built site's hash.
-If the hashes match, scheduled and manual runs skip deployment. If the URL is
-unset or the check fails, the workflow assumes this is the first deployment.
+`.data-hash` from that URL and compares it with the fetched data's hash.
+If the hashes match, scheduled and manual runs skip rendering and deployment.
+If the URL is unset or the check fails, the workflow assumes this is the first deployment.
 Pushes that change the site source always deploy, so template and code changes
 are published even when the API data is unchanged.
 
 The workflow runs daily at 06:23 UTC and can also be started manually. It fetches
-JSON, hashes a compact representation with object keys sorted, renders the
-templates, and deploys the generated `docs/` artifact without committing it to
+JSON and hashes a compact representation with object keys sorted. When a build
+is needed, it renders the templates using the same fetched snapshot and deploys
+the generated `docs/` artifact without committing it to
 the repository. The hash preserves the source array order; event and news lists
 are sorted by their dates for display.
 
 The generated site uses directory-based routes: `/`, `/leagues/`, `/events/`,
-`/start/`, and `/get-involved/`. Jinja renders pages and copies shared CSS and
+`/start/`, and `/get-involved/`. Nunjucks renders pages and copies shared CSS and
 JavaScript from `static/` into `docs/assets/`. The build fetches and hashes
 season, region, news, event, and league data; templates render the pages and
 content at build time. Lightweight browser JavaScript selects the next
@@ -87,19 +88,41 @@ teams in the stands or drive-team area. Additional useful images would be a
 students-at-work pit photo and a volunteer supporting an event. Confirm media
 release permission before publishing photos of students.
 
-To build locally, create a virtual environment and install the dependencies:
+To build locally, use Node.js 22 or newer and install the dependencies:
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python scripts/build_site.py
+npm ci
+npm run build
 ```
+
+The dev container also provides the Node.js LTS runtime, npm, nvm, Yarn, pnpm,
+and native-module build dependencies for Node-based website development.
+Rebuild the container after changing its configuration.
+
+For live development, run the watcher:
+
+```sh
+npm run watch
+```
+
+It fetches the API data once, builds the site, and serves it with BrowserSync.
+Open the URL printed in the terminal. Changes under `templates/` or `static/`
+trigger a rebuild and browser reload. Stop the watcher and server with Ctrl+C.
+
+Restart the command to fetch fresh data or to pick up changes to the generator
+itself. To work offline with a previously fetched snapshot, use
+`npm run watch -- /path/to/site-data.json`. BrowserSync is a development
+dependency; it is not included in the generated site.
 
 Run the local build tests with:
 
 ```sh
-.venv/bin/python -m unittest discover -s tests -v
+npm test
 ```
 
-`docs/.data-hash` is the hash of the JSON used for the currently published
-site. The generated `docs/` folder should not be edited directly.
+`docs/.data-hash` is the hash of the JSON used for the generated site.
+The generated `docs/` folder should not be edited directly. For a build from a
+specific snapshot, run `node scripts/build-site.js fetch /tmp/site-data.json`,
+then `node scripts/build-site.js hash /tmp/site-data.json` or
+`node scripts/build-site.js build /tmp/site-data.json`. Fetching fails on HTTP,
+JSON, or API errors rather than publishing an incomplete site.
