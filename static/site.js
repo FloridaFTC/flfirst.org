@@ -87,7 +87,7 @@ if (homeEventList) {
     });
     cards.filter((card) => !upcomingCards.has(card)).forEach((card) => { card.hidden = true; });
     emptyState.hidden = true;
-    status.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? "event" : "events"} for ${formatWeek(nextWeek)}.`;
+    status.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? "event" : "events"} for the week of ${formatWeek(nextWeek)}.`;
   }
 }
 

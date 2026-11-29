@@ -68,7 +68,7 @@ function collectionItems(payload, name) {
   return payload[name];
 }
 
-function formatDateLabel(value) {
+function dateParts(value) {
   const match = typeof value === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) throw new Error(`Invalid ISO date: ${value}`);
   const [, year, month, day] = match;
@@ -76,7 +76,12 @@ function formatDateLabel(value) {
   if (Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== `${year}-${month}-${day}`) {
     throw new Error(`Invalid ISO date: ${value}`);
   }
-  return `${parsed.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' })} ${Number(day)}, ${year}`;
+  return { month: parsed.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }), day: Number(day), year };
+}
+
+function formatDateLabel(value) {
+  const { month, day, year } = dateParts(value);
+  return `${month} ${day}, ${year}`;
 }
 
 function formatDateTimeLabel(value) {
@@ -138,6 +143,7 @@ async function renderSite(data, outputDir) {
     throwOnUndefined: false,
   });
   env.addFilter('date_label', formatDateLabel);
+  env.addFilter('date_parts', dateParts);
   env.addFilter('date_time_label', formatDateTimeLabel);
 
   await fs.mkdir(outputDir, { recursive: true });

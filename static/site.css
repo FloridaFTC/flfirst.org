@@ -387,20 +387,31 @@ time { font-variant-numeric: tabular-nums; }
   padding: 1.3rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
+  color: var(--ink);
   background: #fff;
   box-shadow: var(--shadow-sm);
 }
+.event-card:hover { text-decoration: none; }
+.event-card:hover .event-card__body h3 { color: var(--orange-deep); text-decoration: underline; }
 .event-card[hidden] { display: none; }
+.event-card--date-range { grid-template-columns: minmax(13.5rem, 0.5fr) minmax(0, 1fr); }
 .event-card__date {
   align-self: start;
-  padding: 0.85rem 0.8rem;
+  padding: 0.85rem 0.5rem;
   border-radius: 0.7rem;
   color: var(--ink);
   background: var(--mist);
-  font-family: var(--font-display);
-  font-weight: 700;
+  text-align: center;
 }
-.event-card__date span { display: block; margin-top: 0.15rem; color: var(--ink-soft); font-size: 0.76rem; font-weight: 500; }
+.event-card__date-display { display: flex; align-items: center; justify-content: center; gap: 0.3rem; }
+.event-card__date-stack { display: grid; justify-items: center; line-height: 1.15; }
+.event-card__date-month, .event-card__date-year { font-size: 0.9rem; font-weight: 700; }
+.event-card__date-day { font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; line-height: 1; }
+.event-card__date-day--range { font-size: 1.65rem; white-space: nowrap; }
+.event-card--date-range .event-card__date-stack { flex: 1 1 0; min-width: 0; }
+.event-card--date-range .event-card__date-month { font-size: 0.75rem; }
+.event-card--date-range .event-card__date-day { font-size: 2rem; }
+.event-card__date-separator { color: var(--ink-soft); }
 .event-card__type, .event-card__league {
   margin-bottom: 0.35rem;
   color: var(--orange-deep);
@@ -410,11 +421,10 @@ time { font-variant-numeric: tabular-nums; }
   text-transform: uppercase;
 }
 .event-card__body h3 { margin: 0 0 0.45rem; font-size: 1.12rem; }
-.event-card__body h3 a { color: var(--ink); }
-.event-card__body h3 a:hover { color: var(--orange-deep); }
 .event-card__location { color: var(--ink-soft); font-size: 0.9rem; }
 .event-card__league { margin: 0.6rem 0 0; color: var(--ink-soft); text-transform: none; }
 .event-card--compact { grid-template-columns: minmax(6.5rem, 0.3fr) minmax(0, 1fr); }
+.event-card--compact.event-card--date-range { grid-template-columns: minmax(13.5rem, 0.5fr) minmax(0, 1fr); }
 .event-filter { display: grid; gap: 0.4rem; min-width: min(18rem, 100%); }
 .event-filter label { font-size: 0.84rem; font-weight: 700; }
 .event-filter select {
@@ -536,6 +546,8 @@ time { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 1000px) {
   .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.8fr); gap: 2rem; }
+  .event-card--date-range, .event-card--compact.event-card--date-range { grid-template-columns: 1fr; }
+  .event-card--date-range .event-card__date { justify-self: start; width: min(100%, 13.5rem); }
   .timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 2rem; }
   .timeline::before { display: none; }
   .league-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -583,8 +595,7 @@ time { font-variant-numeric: tabular-nums; }
   .timeline__stop::before { top: 0.1rem; left: -1.1rem; }
   .event-grid { grid-template-columns: 1fr; }
   .event-card, .event-card--compact { grid-template-columns: 1fr; gap: 0.8rem; }
-  .event-card__date { display: flex; align-items: baseline; gap: 0.5rem; }
-  .event-card__date span { display: inline; }
+  .event-card__date { justify-self: start; width: min(100%, 10rem); }
   .league-selector__options { grid-template-columns: 1fr; max-height: 13rem; }
   .callout { align-items: flex-start; flex-direction: column; }
   .site-footer__inner { align-items: flex-start; flex-direction: column; }

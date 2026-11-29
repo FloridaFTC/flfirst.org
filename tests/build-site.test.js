@@ -114,9 +114,16 @@ test('renders all routes, assets, current events, news, escaped content and data
     'href="../assets/site.css"', 'href="../events/"', 'aria-pressed="true"']) {
     assert.ok(leagues.includes(text), text);
   }
-  for (const text of ['Regional Event', '2026-10-10', 'Event Center', 'Hosted by Example League',
+  for (const text of ['Regional Event', '2026-10-10', 'Event Center', 'Example League League',
     'data-event-league-filter', 'Statewide event', 'data-event-date-end="2026-09-20"']) {
     assert.ok(events.includes(text), text);
+  }
+  for (const html of [home, events]) {
+    assert.match(html, /<a class="event-card[^"]*"[\s\S]*?href="https:\/\/example\.com\/event" target="_blank" rel="noopener" aria-label="Regional Event"[\s\S]*?data-event-card[\s\S]*?<h3>Regional Event<\/h3>[\s\S]*?<\/a>/);
+    assert.match(html, /<time datetime="2026-10-10">October 10, 2026<\/time> through <time datetime="2026-10-11">October 11, 2026<\/time>/);
+    assert.match(html, /<span class="event-card__date-month">October<\/span>\s*<span class="event-card__date-day event-card__date-day--range">10–11<\/span>\s*<span class="event-card__date-year">2026<\/span>/);
+    assert.match(html, /<time datetime="2026-09-20">September 20, 2026<\/time>/);
+    assert.match(html, /<span class="event-card__date-month">September<\/span>\s*<span class="event-card__date-day">20<\/span>\s*<span class="event-card__date-year">2026<\/span>/);
   }
   assert.ok(events.indexOf('Statewide Event') < events.indexOf('Regional Event'));
   assert.ok(!events.includes('Older Event'));
@@ -129,6 +136,39 @@ test('renders all routes, assets, current events, news, escaped content and data
   assert.equal(await read('.nojekyll'), '');
   await assert.rejects(fs.stat(path.join(dir, 'app.js')), { code: 'ENOENT' });
   await assert.rejects(fs.stat(path.join(dir, 'assets', 'removed.css')), { code: 'ENOENT' });
+});
+
+test('event date stacks cover same-day, cross-month and cross-year ranges', async t => {
+  const dir = await temporaryDirectory(t);
+  const data = fixture();
+  const event = data.events.events[1];
+  data.events.events = [
+    { ...event, name: 'Same day', date_start: '2026-10-10', date_end: '2026-10-10' },
+    { ...event, name: 'Across months', date_start: '2026-10-31', date_end: '2026-11-01' },
+    { ...event, name: 'Across years', date_start: '2026-12-31', date_end: '2027-01-01' },
+    { ...event, name: 'Same month across years', date_start: '2026-10-31', date_end: '2027-10-01' },
+  ];
+  await renderSite(data, dir);
+  for (const file of ['index.html', 'events/index.html']) {
+    const html = await fs.readFile(path.join(dir, file), 'utf8');
+    const cards = html.match(/<a class="event-card[\s\S]*?<\/a>/g);
+    assert.equal(cards.length, 4);
+    const sameDay = cards.find(card => card.includes('>Same day</h3>'));
+    assert.match(sameDay, /<time datetime="2026-10-10">October 10, 2026<\/time>/);
+    assert.doesNotMatch(sameDay, /through|event-card--date-range/);
+    for (const [name, start, end] of [
+      ['Across months', ['October', '31', '2026'], ['November', '1', '2026']],
+      ['Across years', ['December', '31', '2026'], ['January', '1', '2027']],
+      ['Same month across years', ['October', '31', '2026'], ['October', '1', '2027']],
+    ]) {
+      const card = cards.find(item => item.includes(`>${name}</h3>`));
+      assert.match(card, /event-card--date-range/);
+      assert.match(card, new RegExp(`<span class="event-card__date-month">${start[0]}</span>\\s*<span class="event-card__date-day">${start[1]}</span>\\s*<span class="event-card__date-year">${start[2]}</span>`));
+      assert.match(card, new RegExp(`<span class="event-card__date-month">${end[0]}</span>\\s*<span class="event-card__date-day">${end[1]}</span>\\s*<span class="event-card__date-year">${end[2]}</span>`));
+      assert.match(card, /event-card__date-separator/);
+      assert.match(card, /<\/time> through <time datetime=/);
+    }
+  }
 });
 
 test('empty collections show empty states and plural league count', async t => {
