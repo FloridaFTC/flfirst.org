@@ -94,22 +94,26 @@ test('renders all routes, assets, current events, news, escaped content and data
   await fs.writeFile(path.join(dir, 'app.js'), 'legacy');
   await fs.mkdir(path.join(dir, 'assets'));
   await fs.writeFile(path.join(dir, 'assets', 'removed.css'), 'stale');
+  await fs.mkdir(path.join(dir, 'start'), { recursive: true });
+  await fs.writeFile(path.join(dir, 'start/index.html'), 'stale start page');
+  await fs.mkdir(path.join(dir, 'get-involved'), { recursive: true });
+  await fs.writeFile(path.join(dir, 'get-involved/index.html'), 'stale get involved page');
   const data = fixture();
   await renderSite(data, dir);
   const read = file => fs.readFile(path.join(dir, file), 'utf8');
-  const [home, leagues, events, start, involved, css, js, hash] = await Promise.all([
+  const [home, leagues, events, css, js, hash] = await Promise.all([
     read('index.html'), read('leagues/index.html'), read('events/index.html'),
-    read('start/index.html'), read('get-involved/index.html'), read('assets/site.css'),
+    read('assets/site.css'),
     read('assets/site.js'), read('.data-hash'),
   ]);
   assert.ok(home.includes(`<meta name="source-data-hash" content="${dataHash(data)}">`));
-  for (const text of ['Florida has 1 league.', 'Current Season', '<dd>12</dd>',
+  for (const text of ['Florida FIRST Tech Challenge', 'Current Season', '<dd>12</dd>',
     'href="./assets/site.css"', 'Season Update', 'Regional Event', 'data-home-event-card']) {
     assert.ok(home.includes(text), text);
   }
   assert.ok(home.indexOf('Season Update') < home.indexOf('Old news'));
   for (const text of ['&lt;Example League&gt;', 'Florida league areas by county',
-    'href="../assets/florida-counties.svg"', '2025 league areas', 'with subsequent updates', 'Shared, unaffiliated, and unlisted counties are gray',
+    'href="../assets/florida-counties.svg"', '2025 areas', 'with subsequent updates', 'Shared, unaffiliated, and unlisted counties are gray',
     'href="../assets/site.css"', 'href="../events/"', 'href="https://ftcregion.com/s/2026/r/fl/l/EX"']) {
     assert.ok(leagues.includes(text), text);
   }
@@ -126,8 +130,6 @@ test('renders all routes, assets, current events, news, escaped content and data
   }
   assert.ok(events.indexOf('Statewide Event') < events.indexOf('Regional Event'));
   assert.ok(!events.includes('Older Event'));
-  for (const text of ['Start a Team', 'Team checklist', 'Event Ready', 'href="../get-involved/"']) assert.ok(start.includes(text), text);
-  for (const text of ['SPONSOR · DONOR', 'Email AJ Foster', 'Florida sponsor guide']) assert.ok(involved.includes(text), text);
   assert.ok(css.includes('.hero'));
   assert.ok(js.includes('data-home-event-list'));
   assert.ok(js.includes('data-event-league-filter'));
@@ -136,6 +138,8 @@ test('renders all routes, assets, current events, news, escaped content and data
   assert.equal(await read('.nojekyll'), '');
   await assert.rejects(fs.stat(path.join(dir, 'app.js')), { code: 'ENOENT' });
   await assert.rejects(fs.stat(path.join(dir, 'assets', 'removed.css')), { code: 'ENOENT' });
+  await assert.rejects(fs.stat(path.join(dir, 'start/index.html')), { code: 'ENOENT' });
+  await assert.rejects(fs.stat(path.join(dir, 'get-involved/index.html')), { code: 'ENOENT' });
 });
 
 test('county map is copied and rendered with current league cards', async t => {
@@ -150,7 +154,7 @@ test('county map is copied and rendered with current league cards', async t => {
   const html = await fs.readFile(path.join(dir, 'leagues/index.html'), 'utf8');
   const asset = await fs.readFile(path.join(dir, 'assets/florida-counties.svg'), 'utf8');
   assert.equal(asset, await fs.readFile(path.join(__dirname, '../static/florida-counties.svg'), 'utf8'));
-  for (const text of ['href="../assets/florida-counties.svg"', '2025 league areas', 'with subsequent updates',
+  for (const text of ['href="../assets/florida-counties.svg"', '2025 areas', 'with subsequent updates',
     'Shared, unaffiliated, and unlisted counties are gray',
     'class="league-card league-color--SC" href="https://ftcregion.com/s/2026/r/fl/l/SC"',
     'class="league-card league-color--SW" href="https://ftcregion.com/s/2026/r/fl/l/SW"',
@@ -304,7 +308,7 @@ test('empty collections show empty states and plural league count', async t => {
   data.news.news = [];
   data.leagues.leagues = [];
   await renderSite(data, dir);
-  assert.match(await fs.readFile(path.join(dir, 'index.html'), 'utf8'), /Florida has 2 leagues\./);
+  assert.match(await fs.readFile(path.join(dir, 'index.html'), 'utf8'), /<dt>Local leagues<\/dt><dd>2<\/dd>/);
   assert.match(await fs.readFile(path.join(dir, 'index.html'), 'utf8'), /There is no news available yet/);
   assert.match(await fs.readFile(path.join(dir, 'events/index.html'), 'utf8'), /Event information is not available yet/);
   assert.match(await fs.readFile(path.join(dir, 'leagues/index.html'), 'utf8'), /League information is not available yet/);

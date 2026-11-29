@@ -25,8 +25,8 @@ the generated `docs/` artifact without committing it to
 the repository. The hash preserves the source array order; event and news lists
 are sorted by their dates and league cards by name for display.
 
-The generated site uses directory-based routes: `/`, `/leagues/`, `/events/`,
-`/start/`, and `/get-involved/`. Nunjucks renders pages and copies shared CSS and
+The generated site uses directory-based routes: `/`, `/leagues/`, and `/events/`.
+Nunjucks renders pages and copies shared CSS and
 JavaScript from `static/` into `docs/assets/`. The build fetches and hashes
 season, region, news, event, and league data; templates render the pages and
 content at build time. Lightweight browser JavaScript selects the next
@@ -50,7 +50,7 @@ current season on ftcregion.com; codes without a map color are labeled on the ca
 ## Audience pathways
 
 - Families can learn what FTC is, find their local league, and contact the
-  Florida Program Delivery Partner from **Start a team**.
+  Florida Program Delivery Partner.
 - Coaches get a registration and event-readiness checklist, with official
   Florida and FIRST guidance linked where requirements may change.
 - Teams and families can browse the generated schedule and recent program news.

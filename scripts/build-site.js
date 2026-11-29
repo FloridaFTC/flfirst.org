@@ -18,8 +18,6 @@ const PAGES = {
   'index.html': '.',
   'leagues.html': 'leagues',
   'events.html': 'events',
-  'start.html': 'start',
-  'involved.html': 'get-involved',
 };
 
 function isObject(value) {
@@ -144,6 +142,8 @@ async function renderSite(data, outputDir) {
 
   await fs.mkdir(outputDir, { recursive: true });
   await fs.rm(path.join(outputDir, 'assets'), { recursive: true, force: true });
+  await fs.rm(path.join(outputDir, 'start'), { recursive: true, force: true });
+  await fs.rm(path.join(outputDir, 'get-involved'), { recursive: true, force: true });
   await fs.cp(path.join(ROOT, 'static'), path.join(outputDir, 'assets'), { recursive: true });
   for (const [template, route] of Object.entries(PAGES)) {
     const pageDir = path.join(outputDir, route);
