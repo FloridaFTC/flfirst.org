@@ -7,58 +7,40 @@
   <section class="section section--dark league-finder" aria-labelledby="league-title">
     <div class="container">
       <header class="section__head section__head--light">
-        <p class="eyebrow">Florida’s community</p>
-        <h1 id="league-title">Find your league.</h1>
-        <p class="lede lede--dark">Select a marker or league name to preview details. Markers are approximate; use the complete listing below for each league’s information.</p>
+        <p class="eyebrow">Florida’s Leagues</p>
+        <h1 id="league-title">Find your League</h1>
+        <p class="lede lede--dark">
+          Florida uses a League model for organizing <em>FIRST</em> Tech Challenge teams and events.
+          Teams play in local League Meets and their local League Tournament to earn advancement to the Florida Championship.
+          Local events are organized by league leadership committees.
+        </p>
       </header>
       <div class="league-finder__layout">
         <figure class="fl-map-panel">
-          <svg class="fl-map" viewBox="0 0 96.400002 82.379997" role="group" aria-labelledby="fl-map-title fl-map-desc">
-            <title id="fl-map-title">Approximate Florida league locations</title>
-            <desc id="fl-map-desc">Florida counties colored by league, based on the 2025 areas with subsequent updates, and numbered, selectable markers for current leagues. Shared, unaffiliated, and unlisted counties are gray.</desc>
+          <svg class="fl-map" viewBox="0 0 96.400002 82.379997" role="img" aria-labelledby="fl-map-title fl-map-desc">
+            <title id="fl-map-title">Florida league areas by county</title>
+            <desc id="fl-map-desc">Florida counties colored by league to match the league cards, based on the 2025 areas with subsequent updates. Shared, unaffiliated, and unlisted counties are gray.</desc>
             <image href="{{ page_dir }}/assets/florida-counties.svg" width="96.400002" height="82.379997"/>
-            {% for league in leagues %}
-              <g class="league-marker" data-league-select="{{ loop.index0 }}" transform="translate({{ league.map_x }} {{ league.map_y }})" role="button" tabindex="0" aria-label="Select {{ league.name }}" aria-pressed="{% if loop.first %}true{% else %}false{% endif %}">
-                <circle r="2.4"/>
-                <text y="0.9">{{ loop.index }}</text>
-                <title>{{ league.name }}</title>
-              </g>
-            {% endfor %}
           </svg>
           <figcaption class="fl-map-panel__caption">
-            County colors show <a href="https://ftc-events.firstinspires.org/2025/region/USFL">2025 league areas</a> with subsequent updates; markers show approximate locations for the current listing.
             Shared, unaffiliated, and unlisted counties are gray.
           </figcaption>
-          <ul class="fl-map-legend" aria-label="County colors by league">
-            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--aerocoast"></span>AeroCoast</li>
-            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--fun"></span>FIRST United Network</li>
-            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--gulf"></span>Gulf Coast</li>
-            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--northeast"></span>Northeast Florida</li>
-            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--orlando"></span>Orlando Robotics</li>
-            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--robot"></span>ROBOT</li>
-            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--space"></span>Space Coast</li>
-            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--south"></span>South Florida</li>
-            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--southwest"></span>Southwest</li>
-            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--neutral"></span>Shared, unaffiliated, or unlisted</li>
-          </ul>
         </figure>
-        <div class="league-selector">
-          <h2 class="league-selector__title">Choose a league</h2>
+        <div class="league-directory">
           {% if leagues|length %}
-            <div class="league-selector__options" role="group" aria-label="Select a league">
+            <div class="league-grid">
               {% for league in leagues %}
-                <button class="league-selector__option" type="button" data-league-select="{{ loop.index0 }}" aria-pressed="{% if loop.first %}true{% else %}false{% endif %}">
-                  <span>{{ loop.index }}</span>{{ league.name }}
-                </button>
+                <a class="league-card{% if league.map_code %} league-color--{{ league.map_code }}{% endif %}" href="{{ league.league_url }}">
+                  <span class="league-card__swatch" aria-hidden="true"></span>
+                  <span class="league-card__content">
+                    <span class="league-card__name">{{ league.name }}</span>
+                    <span class="league-card__location">{{ league.location }}</span>
+                    <span class="league-card__stats">{{ league.stats.team_count }} teams · {{ league.stats.event_count }} events</span>
+                    {% if league.remote %}<span class="league-card__note">Remote league</span>{% endif %}
+                    {% if not league.map_code %}<span class="league-card__note">Map color not available</span>{% endif %}
+                  </span>
+                </a>
               {% endfor %}
-            </div>
-            {% set selected = leagues[0] %}
-            <div class="league-preview" data-league-preview aria-live="polite">
-              <p class="league-preview__eyebrow">Selected league</p>
-              <h3 data-league-preview-name>{{ selected.name }}</h3>
-              <p data-league-preview-location>{{ selected.location }}</p>
-              <p class="league-preview__stats"><span data-league-preview-teams>{{ selected.stats.team_count }}</span> teams · <span data-league-preview-events>{{ selected.stats.event_count }}</span> events</p>
-              <a class="text-link" data-league-preview-link href="#league-0">View full league details <span aria-hidden="true">↓</span></a>
             </div>
           {% else %}
             <p class="empty-state">League information is not available yet.</p>
@@ -68,28 +50,4 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="all-leagues-title">
-    <div class="container">
-      <header class="section__head">
-        <p class="eyebrow">League directory</p>
-        <h2 id="all-leagues-title">All Florida leagues.</h2>
-        <p class="lede">Compare locations, team counts, and event counts from the latest regional data.</p>
-      </header>
-      {% if leagues|length %}
-        <div class="league-grid">
-          {% for league in leagues %}
-            <article class="card league-card" id="league-{{ loop.index0 }}" data-team-count="{{ league.stats.team_count }}" data-event-count="{{ league.stats.event_count }}">
-              <p class="league-card__number">League {{ loop.index }}</p>
-              <h3>{{ league.name }}</h3>
-              <p class="league-card__location">{{ league.location }}</p>
-              <p class="league-card__stats">{{ league.stats.team_count }} teams · {{ league.stats.event_count }} events</p>
-              {% if league.remote %}<p class="tag">Remote league</p>{% endif %}
-            </article>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p class="empty-state">League information is not available yet.</p>
-      {% endif %}
-    </div>
-  </section>
 {% endblock %}

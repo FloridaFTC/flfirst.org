@@ -38,24 +38,24 @@ SOFTWARE.
   <!-- County assignments: FIRST Florida league descriptions, 2025 season,
        updated for the current Southwest, Northeast, Space Coast, and ROBOT leagues.
        Unlisted and shared counties remain neutral. Edit the selectors below
-       to update league boundaries; the page legend is in leagues.html. -->
+       to update league boundaries; matching card colors are in site.css. -->
   <style>
     path { fill: #a8b7c8; stroke: #10213a; stroke-width: 0.35; stroke-linejoin: round; }
     [id="Bay"], [id="Calhoun"], [id="Escambia"], [id="Franklin"],
     [id="Gadsden"], [id="Gulf"], [id="Holmes"], [id="Jackson"],
     [id="Jefferson"], [id="Leon"], [id="Liberty"], [id="Madison"],
     [id="Okaloosa"], [id="Santa Rosa"], [id="Taylor"], [id="Walton"],
-    [id="Wakulla"], [id="Washington"] { fill: #52b8cd; }
+    [id="Wakulla"], [id="Washington"] { fill: #e88989; }
     [id="Martin"], [id="Palm Beach"], [id="St. Lucie"] { fill: #cf91bb; }
     [id="Manatee"], [id="Pinellas"] { fill: #efae70; }
     [id="Alachua"], [id="Baker"], [id="Bradford"], [id="Clay"], [id="Columbia"],
     [id="Duval"], [id="Flagler"], [id="Nassau"], [id="Putnam"],
     [id="St. Johns"], [id="Union"] { fill: #8bb9ec; }
-    [id="Lake"], [id="Orange"], [id="Osceola"], [id="Sumter"] { fill: #b4a1db; }
+    [id="Lake"], [id="Orange"], [id="Osceola"], [id="Sumter"] { fill: #e7c565; }
     [id="Citrus"], [id="Hernando"], [id="Hillsborough"],
-    [id="Pasco"], [id="Polk"] { fill: #e7c565; }
+    [id="Pasco"], [id="Polk"] { fill: #b4a1db; }
     [id="Brevard"], [id="Volusia"] { fill: #7cc9bd; }
-    [id="Broward"], [id="Miami-Dade"], [id="Monroe"] { fill: #e88989; }
+    [id="Broward"], [id="Miami-Dade"], [id="Monroe"] { fill: #52b8cd; }
     [id="Charlotte"], [id="Collier"], [id="Lee"], [id="Sarasota"] { fill: #96c879; }
   </style>
   <path

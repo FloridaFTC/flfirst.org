@@ -91,40 +91,6 @@ if (homeEventList) {
   }
 }
 
-const leagueSelectors = Array.from(document.querySelectorAll("[data-league-select]"));
-if (leagueSelectors.length > 0) {
-  const previewName = document.querySelector("[data-league-preview-name]");
-  const previewLocation = document.querySelector("[data-league-preview-location]");
-  const previewTeams = document.querySelector("[data-league-preview-teams]");
-  const previewEvents = document.querySelector("[data-league-preview-events]");
-  const previewLink = document.querySelector("[data-league-preview-link]");
-
-  const selectLeague = (index) => {
-    const card = document.getElementById(`league-${index}`);
-    if (!card) return;
-    leagueSelectors.forEach((selector) => {
-      selector.setAttribute("aria-pressed", String(selector.dataset.leagueSelect === String(index)));
-    });
-    previewName.textContent = card.querySelector("h3").textContent;
-    previewLocation.textContent = card.querySelector(".league-card__location").textContent;
-    previewTeams.textContent = card.dataset.teamCount;
-    previewEvents.textContent = card.dataset.eventCount;
-    previewLink.href = `#league-${index}`;
-  };
-
-  leagueSelectors.forEach((selector) => {
-    selector.addEventListener("click", () => selectLeague(selector.dataset.leagueSelect));
-    if (selector.matches("g[role='button']")) {
-      selector.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          selectLeague(selector.dataset.leagueSelect);
-        }
-      });
-    }
-  });
-}
-
 const leagueFilter = document.querySelector("[data-event-league-filter]");
 if (leagueFilter) {
   const eventList = document.querySelector("[data-event-list]");

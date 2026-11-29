@@ -93,23 +93,18 @@ function formatDateTimeLabel(value) {
   return formatDateLabel(value.slice(0, 10));
 }
 
-function leagueMapPosition(league, index) {
-  const identity = `${league.name ?? ''} ${league.location ?? ''}`.toLowerCase();
-  const locations = [
-    [['aerocoast', 'panhandle', 'northwest'], [29, 11]],
-    [['northeast', 'north east', 'jacksonville'], [67, 10]],
-    [['south florida', 'miami'], [91, 67]],
-    [['first united', 'f.u.n', 'palm beach'], [88, 52]],
-    [['space coast', 'brevard'], [83, 31]],
-    [['orlando'], [76, 27]],
-    [['southwest', 'fort myers', 'naples'], [72, 57]],
-    [['gulf coast', 'pinellas'], [58, 42]],
-    [['robot', 'tampa', 'central florida'], [66, 37]],
-  ];
-  for (const [terms, point] of locations) {
-    if (terms.some(term => identity.includes(term))) return point;
+const mapLeagueCodes = new Set(['AC', 'FN', 'GC', 'NE', 'OR', 'RO', 'SC', 'SF', 'SW']);
+
+function prepareLeague(league, season) {
+  if (typeof league.code !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/i.test(league.code)) {
+    throw new Error(`Invalid league code for ${league.name}: ${league.code}`);
   }
-  return [40 + (index % 4) * 7, 18 + Math.floor(index / 4) * 6];
+  const mapCode = league.code.toUpperCase();
+  return {
+    ...league,
+    map_code: mapLeagueCodes.has(mapCode) ? mapCode : null,
+    league_url: `https://ftcregion.com/s/${season}/r/fl/l/${encodeURIComponent(league.code)}`,
+  };
 }
 
 function compareStrings(a, b) {
@@ -129,13 +124,14 @@ async function renderSite(data, outputDir) {
   if (!Object.hasOwn(stats, 'league_count')) throw new Error("Region stats did not contain 'league_count'.");
   if (!seasons.length) throw new Error('Seasons API data did not contain any seasons.');
   const currentSeason = seasons.reduce((latest, season) => season.year > latest.year ? season : latest);
+  if (!Number.isInteger(currentSeason.year) || currentSeason.year < 1) {
+    throw new Error('Current season has an invalid year.');
+  }
   const events = allEvents.filter(event => event.season === currentSeason.year)
     .sort((a, b) => compareStrings(a.date_start, b.date_start));
   const latestNews = [...news].sort((a, b) => compareStrings(b.sent_at, a.sent_at)).slice(0, 3);
-  const mappedLeagues = leagues.map((league, index) => {
-    const [map_x, map_y] = leagueMapPosition(league, index);
-    return { ...league, map_x, map_y };
-  });
+  const mappedLeagues = leagues.map(league => prepareLeague(league, currentSeason.year))
+    .sort((a, b) => compareStrings(a.name.toLowerCase(), b.name.toLowerCase()));
   const eventLeagues = [...new Set(events.map(event => event.league?.name || 'Statewide'))]
     .sort((a, b) => compareStrings(a.toLowerCase(), b.toLowerCase()));
   const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(path.join(ROOT, 'templates')), {
@@ -190,4 +186,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { API_ENDPOINTS, canonicalJson, dataHash, fetchData, formatDateLabel, formatDateTimeLabel, leagueMapPosition, renderSite };
+module.exports = { API_ENDPOINTS, canonicalJson, dataHash, fetchData, formatDateLabel, formatDateTimeLabel, renderSite };

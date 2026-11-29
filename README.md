@@ -23,15 +23,15 @@ JSON and hashes a compact representation with object keys sorted. When a build
 is needed, it renders the templates using the same fetched snapshot and deploys
 the generated `docs/` artifact without committing it to
 the repository. The hash preserves the source array order; event and news lists
-are sorted by their dates for display.
+are sorted by their dates and league cards by name for display.
 
 The generated site uses directory-based routes: `/`, `/leagues/`, `/events/`,
 `/start/`, and `/get-involved/`. Nunjucks renders pages and copies shared CSS and
 JavaScript from `static/` into `docs/assets/`. The build fetches and hashes
 season, region, news, event, and league data; templates render the pages and
 content at build time. Lightweight browser JavaScript selects the next
-Monday–Sunday event week on the homepage, filters the full schedule by league,
-and enhances the league directory. New API content appears after the next
+Monday–Sunday event week on the homepage and filters the full schedule by league.
+New API content appears after the next
 build, while the homepage's upcoming-event view advances as dates pass.
 
 The Leagues page's county colors use the
@@ -43,8 +43,9 @@ Northeast Florida. Volusia, previously shared with Orlando Robotics, is assigned
 to Space Coast, and Marion is unaffiliated rather than assigned to ROBOT.
 Shared, unaffiliated, and otherwise unlisted counties are neutral. To update the boundaries, edit the
 county ID selectors and colors in `static/florida-counties.svg` and the matching
-legend in `templates/pages/leagues.html` and `static/site.css`. The numbered
-markers represent the current API league listing and are approximate.
+league card colors in `static/site.css`. When adding a league color, add its
+code to `mapLeagueCodes` in `scripts/build-site.js`. League cards link to the
+current season on ftcregion.com; codes without a map color are labeled on the card.
 
 ## Audience pathways
 

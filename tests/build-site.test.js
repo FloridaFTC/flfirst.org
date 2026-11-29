@@ -9,7 +9,7 @@ const { execFileSync } = require('node:child_process');
 const test = require('node:test');
 const {
   API_ENDPOINTS, canonicalJson, dataHash, fetchData, formatDateLabel, formatDateTimeLabel,
-  leagueMapPosition, renderSite,
+  renderSite,
 } = require('../scripts/build-site');
 
 function fixture() {
@@ -83,13 +83,10 @@ test('hash is canonical for object keys but preserves arrays and values', () => 
   assert.throws(() => canonicalJson({ value: NaN }), /cannot be represented/);
 });
 
-test('formats source-local dates and maps known and unknown leagues', () => {
+test('formats source-local dates', () => {
   assert.equal(formatDateTimeLabel('2026-09-13T23:59:59-05:00'), 'September 13, 2026');
   assert.throws(() => formatDateTimeLabel('2026-09-13Tinvalid'), /Invalid ISO datetime/);
   assert.throws(() => formatDateLabel('2026-02-30'), /Invalid ISO date/);
-  assert.deepEqual(leagueMapPosition({ name: 'Space Coast' }, 0), [83, 31]);
-  assert.deepEqual(leagueMapPosition({ name: 'Southwest', location: 'Southern Gulf Coast' }, 0), [72, 57]);
-  assert.deepEqual(leagueMapPosition({ name: 'Unknown' }, 5), [47, 24]);
 });
 
 test('renders all routes, assets, current events, news, escaped content and data hash', async t => {
@@ -111,9 +108,9 @@ test('renders all routes, assets, current events, news, escaped content and data
     assert.ok(home.includes(text), text);
   }
   assert.ok(home.indexOf('Season Update') < home.indexOf('Old news'));
-  for (const text of ['&lt;Example League&gt;', 'data-league-select=', 'Approximate Florida league locations',
+  for (const text of ['&lt;Example League&gt;', 'Florida league areas by county',
     'href="../assets/florida-counties.svg"', '2025 league areas', 'with subsequent updates', 'Shared, unaffiliated, and unlisted counties are gray',
-    'href="../assets/site.css"', 'href="../events/"', 'aria-pressed="true"']) {
+    'href="../assets/site.css"', 'href="../events/"', 'href="https://ftcregion.com/s/2026/r/fl/l/EX"']) {
     assert.ok(leagues.includes(text), text);
   }
   for (const text of ['Regional Event', '2026-10-10', 'Event Center', 'Example League League',
@@ -141,33 +138,43 @@ test('renders all routes, assets, current events, news, escaped content and data
   await assert.rejects(fs.stat(path.join(dir, 'assets', 'removed.css')), { code: 'ENOENT' });
 });
 
-test('county map is copied and rendered with current league selectors', async t => {
+test('county map is copied and rendered with current league cards', async t => {
   const dir = await temporaryDirectory(t);
-  await renderSite(fixture(), dir);
+  const data = fixture();
+  data.leagues.leagues = [
+    { code: 'SC', name: 'Space Coast', location: 'East coast', remote: false, stats: { team_count: 7, event_count: 3 } },
+    { code: 'SW', name: 'Southwest', location: 'Southern Gulf Coast', remote: true, stats: { team_count: 5, event_count: 2 } },
+    { code: 'new-league', name: '<New League>', location: 'Elsewhere', remote: false, stats: { team_count: 1, event_count: 0 } },
+  ];
+  await renderSite(data, dir);
   const html = await fs.readFile(path.join(dir, 'leagues/index.html'), 'utf8');
   const asset = await fs.readFile(path.join(dir, 'assets/florida-counties.svg'), 'utf8');
   assert.equal(asset, await fs.readFile(path.join(__dirname, '../static/florida-counties.svg'), 'utf8'));
   for (const text of ['href="../assets/florida-counties.svg"', '2025 league areas', 'with subsequent updates',
-    'Shared, unaffiliated, and unlisted counties are gray', 'data-league-select="0"',
-    'aria-label="Select &lt;Example League&gt;"']) {
+    'Shared, unaffiliated, and unlisted counties are gray',
+    'class="league-card league-color--SC" href="https://ftcregion.com/s/2026/r/fl/l/SC"',
+    'class="league-card league-color--SW" href="https://ftcregion.com/s/2026/r/fl/l/SW"',
+    'class="league-card" href="https://ftcregion.com/s/2026/r/fl/l/new-league"',
+    '&lt;New League&gt;', 'Map color not available', 'Remote league', '7 teams · 3 events']) {
     assert.ok(html.includes(text), text);
   }
+  assert.equal((html.match(/class="league-card(?: |")/g) || []).length, 3);
+  assert.doesNotMatch(html, /data-league-select|league-preview|league-marker|Choose a league|All Florida leagues/);
 });
 
-test('county map uses league assignments and matching legend colors', async () => {
+test('county map uses league assignments and matching card colors', async () => {
   const svg = await fs.readFile(path.join(__dirname, '../static/florida-counties.svg'), 'utf8');
   const css = await fs.readFile(path.join(__dirname, '../static/site.css'), 'utf8');
-  const template = await fs.readFile(path.join(__dirname, '../templates/pages/leagues.html'), 'utf8');
   const expected = [
-    ['aerocoast', '#52b8cd', 'Bay,Calhoun,Escambia,Franklin,Gadsden,Gulf,Holmes,Jackson,Jefferson,Leon,Liberty,Madison,Okaloosa,Taylor,Walton,Wakulla,Washington,Santa Rosa'],
-    ['fun', '#cf91bb', 'Martin,Palm Beach,St. Lucie'],
-    ['gulf', '#efae70', 'Manatee,Pinellas'],
-    ['northeast', '#8bb9ec', 'Alachua,Baker,Bradford,Clay,Columbia,Duval,Flagler,Nassau,Putnam,St. Johns,Union'],
-    ['orlando', '#b4a1db', 'Lake,Orange,Osceola,Sumter'],
-    ['robot', '#e7c565', 'Citrus,Hernando,Hillsborough,Pasco,Polk'],
-    ['space', '#7cc9bd', 'Brevard,Volusia'],
-    ['south', '#e88989', 'Broward,Miami-Dade,Monroe'],
-    ['southwest', '#96c879', 'Charlotte,Collier,Lee,Sarasota'],
+    ['AC', '#e88989', 'Bay,Calhoun,Escambia,Franklin,Gadsden,Gulf,Holmes,Jackson,Jefferson,Leon,Liberty,Madison,Okaloosa,Taylor,Walton,Wakulla,Washington,Santa Rosa'],
+    ['FN', '#cf91bb', 'Martin,Palm Beach,St. Lucie'],
+    ['GC', '#efae70', 'Manatee,Pinellas'],
+    ['NE', '#8bb9ec', 'Alachua,Baker,Bradford,Clay,Columbia,Duval,Flagler,Nassau,Putnam,St. Johns,Union'],
+    ['OR', '#e7c565', 'Lake,Orange,Osceola,Sumter'],
+    ['RO', '#b4a1db', 'Citrus,Hernando,Hillsborough,Pasco,Polk'],
+    ['SC', '#7cc9bd', 'Brevard,Volusia'],
+    ['SF', '#52b8cd', 'Broward,Miami-Dade,Monroe'],
+    ['SW', '#96c879', 'Charlotte,Collier,Lee,Sarasota'],
   ];
   const countyIds = [...svg.matchAll(/<path\s+[^>]*?id="([^"]+)"/gs)].map(match => match[1]);
   assert.equal(countyIds.length, 67);
@@ -177,26 +184,70 @@ test('county map uses league assignments and matching legend colors', async () =
   const svgStyles = svg.match(/<style>([\s\S]*?)<\/style>/)[1];
   const rules = [...svgStyles.matchAll(/([^{}]+)\{\s*fill:\s*(#[0-9a-f]{6});\s*\}/g)];
   const assigned = new Set();
-  for (const [legend, color, names] of expected) {
+  for (const [code, color, names] of expected) {
     const counties = names.split(',');
     const rule = rules.find(match => match[2] === color);
-    assert.ok(rule, `missing ${legend} color`);
+    assert.ok(rule, `missing ${code} color`);
     const selectors = [...rule[1].matchAll(/\[id="([^"]+)"\]/g)].map(match => match[1]);
-    assert.deepEqual(selectors.sort(), counties.sort(), legend);
+    assert.deepEqual(selectors.sort(), counties.sort(), code);
     for (const county of counties) {
       assert.ok(countyIds.includes(county), county);
       assert.ok(!assigned.has(county), `${county} assigned twice`);
       assigned.add(county);
     }
-    assert.ok(template.includes(`fl-map-legend__swatch--${legend}`), legend);
-    assert.ok(css.includes(`.fl-map-legend__swatch--${legend} { background: ${color}; }`), legend);
+    assert.ok(css.includes(`.league-color--${code} { --league-color: ${color}; }`), code);
   }
   for (const county of ['Seminole', 'Hendry', 'Marion']) {
     assert.ok(countyIds.includes(county));
     assert.ok(!assigned.has(county), `${county} must remain neutral`);
   }
-  assert.ok(template.includes('fl-map-legend__swatch--neutral'));
-  assert.ok(css.includes('.fl-map-legend__swatch--neutral { background: #a8b7c8; }'));
+});
+
+test('league cards use their codes for color and current-season links regardless of order', async t => {
+  const dir = await temporaryDirectory(t);
+  const data = fixture();
+  const leagues = [
+    ['SW', 'Southwest'], ['NE', 'Northeast Florida'], ['FN', 'FIRST United Network'],
+    ['AC', 'AeroCoast'], ['GC', 'Gulf Coast'], ['OR', 'Orlando Robotics'],
+    ['RO', 'ROBOT'], ['SC', 'Space Coast'], ['SF', 'South Florida'],
+  ];
+  data.leagues.leagues = leagues.map(([code, name]) => ({
+    code, name, location: 'Florida', remote: false,
+    stats: { team_count: 1, event_count: 2 },
+  }));
+  await renderSite(data, dir);
+  const html = await fs.readFile(path.join(dir, 'leagues/index.html'), 'utf8');
+  for (const [code] of leagues) {
+    assert.ok(html.includes(`class="league-card league-color--${code}" href="https://ftcregion.com/s/2026/r/fl/l/${code}"`), code);
+  }
+  assert.deepEqual([...html.matchAll(/<span class="league-card__name">([^<]+)<\/span>/g)].map(match => match[1]), [
+    'AeroCoast', 'FIRST United Network', 'Gulf Coast', 'Northeast Florida',
+    'Orlando Robotics', 'ROBOT', 'South Florida', 'Southwest', 'Space Coast',
+  ]);
+  assert.deepEqual(data.leagues.leagues.map(league => league.code), leagues.map(([code]) => code));
+  assert.doesNotMatch(html, /Map color not available/);
+});
+
+test('league directory shows an empty state without cards', async t => {
+  const dir = await temporaryDirectory(t);
+  const data = fixture();
+  data.leagues.leagues = [];
+  await renderSite(data, dir);
+  const html = await fs.readFile(path.join(dir, 'leagues/index.html'), 'utf8');
+  assert.match(html, /League information is not available yet/);
+  assert.doesNotMatch(html, /class="league-card/);
+});
+
+test('league card links reject invalid league codes and season years', async t => {
+  const dir = await temporaryDirectory(t);
+  const data = fixture();
+  for (const code of ['', '../invalid', 'bad/code', null]) {
+    data.leagues.leagues[0].code = code;
+    await assert.rejects(renderSite(data, dir), /Invalid league code/);
+  }
+  data.leagues.leagues[0].code = 'EX';
+  data.seasons.seasons = [{ year: '2026/other' }];
+  await assert.rejects(renderSite(data, dir), /invalid year/);
 });
 
 test('homepage involvement cards link to their current destinations', async t => {
