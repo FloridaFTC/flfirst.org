@@ -144,9 +144,14 @@
 
   <section class="section section--alt" id="news" aria-labelledby="news-title">
     <div class="container">
-      <header class="section__head">
-        <p class="eyebrow">04 · Latest news</p>
-        <h2 id="news-title">From the program.</h2>
+      <header class="section__head section__head--split">
+        <div>
+          <p class="eyebrow">04 · Stay Up to Date</p>
+          <h2 id="news-title">News from the program</h2>
+        </div>
+        {% if news|length %}
+          <a class="btn btn--ghost" href="https://ftcregion.com/s/{{ current_season.year }}/r/fl/messages" target="_blank" rel="noopener">Read the news archive</a>
+        {% endif %}
       </header>
       {% if news|length %}
         <div class="news-grid">
@@ -158,10 +163,14 @@
             </article>
           {% endfor %}
         </div>
-        <p class="section__more"><a class="text-link" href="https://ftcregion.com/s/{{ current_season.year }}/r/fl/messages" target="_blank" rel="noopener">Read the news archive <span aria-hidden="true">→</span></a></p>
       {% else %}
         <p class="empty-state">There is no news available yet.</p>
       {% endif %}
+
+      <aside class="callout">
+        <p><strong>Get updates delivered.</strong> Sign up for news from the program and select local leagues.</p>
+        <a class="text-link" href="https://ftcregion.com/email/sub/usfl">Subscribe to News <span aria-hidden="true">→</span></a>
+      </aside>
     </div>
   </section>
 
@@ -173,11 +182,10 @@
         <p class="lede lede--dark">Coach, volunteer, or help make more student experiences possible.</p>
       </header>
       <div class="card-grid card-grid--3">
-        <article class="card card--dark"><h3>Start a team</h3><p>Bring students together and take the first steps into the program.</p><a class="text-link" href="{{ page_dir }}/start/">Explore the checklist <span aria-hidden="true">→</span></a></article>
-        <article class="card card--dark"><h3>Volunteer</h3><p>Help teams learn, or support a local event as a judge, referee, or event-day volunteer.</p><a class="text-link" href="{{ page_dir }}/get-involved/#volunteer">Find a role <span aria-hidden="true">→</span></a></article>
-        <article class="card card--dark"><h3>Support a team</h3><p>Help make equipment, competition, and outreach possible for students.</p><a class="text-link" href="{{ page_dir }}/get-involved/#sponsor">Explore ways to support <span aria-hidden="true">→</span></a></article>
+        <a class="card card--dark card--link" href="https://docs.flfirst.org/teams/home/" aria-label="Join or Start a Team"><h3>Join or Start a Team</h3><p>Find a home for your student or bring students together into a new team with our support.</p><span class="text-link">Learn more <span aria-hidden="true">→</span></span></a>
+        <a class="card card--dark card--link" href="https://www.firstinspires.org/community/volunteers/roles#first_tech_challenge" aria-label="Volunteer at an Event"><h3>Volunteer at an Event</h3><p>Help teams learn and grow as a judge, referee, or other event-day volunteer.</p><span class="text-link">Find your role <span aria-hidden="true">→</span></span></a>
+        <a class="card card--dark card--link" href="https://docs.flfirst.org/sponsors/home/" aria-label="Support the Program"><h3>Support the Program</h3><p>Help make STEM education accessible for students in your area and across the state.</p><span class="text-link">Explore ways to support <span aria-hidden="true">→</span></span></a>
       </div>
-      <p class="section__more"><a class="text-link" href="{{ page_dir }}/get-involved/">Explore all the ways to get involved <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 {% endblock %}

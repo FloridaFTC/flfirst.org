@@ -94,7 +94,7 @@ time { font-variant-numeric: tabular-nums; }
   max-width: none;
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
   gap: 1.25rem 2rem;
 }
@@ -329,6 +329,7 @@ time { font-variant-numeric: tabular-nums; }
   border-radius: 0.4rem 0.9rem 0.9rem 0.4rem;
   background: var(--mist);
 }
+.section--alt .callout { background: var(--paper); }
 .callout p { max-width: 48rem; }
 .callout p:last-of-type { margin-bottom: 0px; }
 .callout strong { color: var(--ink); }
@@ -453,6 +454,8 @@ time { font-variant-numeric: tabular-nums; }
 .card--dark h3 { color: #fff; }
 .card--dark p { color: #c2cde0; }
 .card--dark .text-link { color: var(--orange-hi); }
+.card--link:hover { text-decoration: none; }
+.card--link:hover .text-link { text-decoration: underline; }
 
 .page-intro { padding-block: clamp(3rem, 6vw, 5rem); }
 .page-intro h1 { max-width: 15ch; }

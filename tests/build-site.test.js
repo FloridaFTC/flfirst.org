@@ -138,6 +138,19 @@ test('renders all routes, assets, current events, news, escaped content and data
   await assert.rejects(fs.stat(path.join(dir, 'assets', 'removed.css')), { code: 'ENOENT' });
 });
 
+test('homepage involvement cards link to their current destinations', async t => {
+  const dir = await temporaryDirectory(t);
+  await renderSite(fixture(), dir);
+  const home = await fs.readFile(path.join(dir, 'index.html'), 'utf8');
+  for (const [label, href] of [
+    ['Join or Start a Team', 'https://docs.flfirst.org/teams/home/'],
+    ['Volunteer at an Event', 'https://www.firstinspires.org/community/volunteers/roles#first_tech_challenge'],
+    ['Support the Program', 'https://docs.flfirst.org/sponsors/home/'],
+  ]) {
+    assert.ok(home.includes(`<a class="card card--dark card--link" href="${href}" aria-label="${label}"><h3>${label}</h3>`), label);
+  }
+});
+
 test('event date stacks cover same-day, cross-month and cross-year ranges', async t => {
   const dir = await temporaryDirectory(t);
   const data = fixture();
