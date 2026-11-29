@@ -44,8 +44,8 @@
     <div class="container">
       <dl class="stats" aria-label="Florida FIRST Tech Challenge by the numbers">
         <div class="stat"><dt>Teams statewide</dt><dd>{{ stats.team_count }}</dd></div>
-        <div class="stat"><dt>Local leagues</dt><dd>{{ league_count }}</dd></div>
         <div class="stat"><dt>Events this season</dt><dd>{{ events|length }}</dd></div>
+        <div class="stat"><dt>Local leagues</dt><dd>{{ league_count }}</dd></div>
       </dl>
     </div>
   </section>
@@ -53,45 +53,53 @@
   <section class="section" id="about" aria-labelledby="about-title">
     <div class="container">
       <header class="section__head">
-        <p class="eyebrow">01 · The program</p>
-        <h2 id="about-title">Robots are the hook.<br>Confidence is the outcome.</h2>
+        <p class="eyebrow">1 · What is it?</p>
+        <h2 id="about-title">STEM Skills for Everyone</h2>
         <p class="lede">
-          FIRST Tech Challenge is a team-based robotics program where students learn by
-          designing, building, programming, and competing. There is room for builders,
-          coders, organizers, communicators, and curious beginners.
+          <em>FIRST</em> Tech Challenge is a team-based educational robotics program where students
+          aged 12–18 learn by building, competing, and connecting with the community. The program
+          emphasizes teamwork, the engineering design process, and communication skills. Here's how it works:
         </p>
       </header>
       <div class="card-grid card-grid--3">
         <article class="card">
-          <span class="card__number" aria-hidden="true">01</span>
-          <h3>Build and program</h3>
+          <span class="card__number" aria-hidden="true">1 • Kickoff</span>
+          <h3>Seasonal challenge</h3>
+          <p>Receive a new challenge each season, exploring new themes and new engineering challenges.</p>
+        </article>
+        <article class="card">
+          <span class="card__number" aria-hidden="true">2 • Build</span>
+          <h3>Engineering process</h3>
           <p>Turn ideas into a working robot through hands-on design, problem-solving, and iteration.</p>
         </article>
         <article class="card">
-          <span class="card__number" aria-hidden="true">02</span>
-          <h3>Compete in alliances</h3>
+          <span class="card__number" aria-hidden="true">3 • Compete</span>
+          <h3>Attend competitions</h3>
           <p>Team up for fast-paced matches, learn from each challenge, and celebrate gracious competition.</p>
         </article>
         <article class="card">
-          <span class="card__number" aria-hidden="true">03</span>
+          <span class="card__number" aria-hidden="true">4 • Advance</span>
+          <h3>Advance in the season</h3>
+          <p>Start at local league events and earn advancement through robot game and judged awards.</p>
+        </article>
+        <article class="card">
+          <span class="card__number" aria-hidden="true">5 • Connect</span>
+          <h3>Reach the community</h3>
+          <p>Work with your local engineering community and share your team's experiences.</p>
+        </article>
+        <article class="card">
+          <span class="card__number" aria-hidden="true">6 • Grow</span>
           <h3>Grow beyond the robot</h3>
           <p>Practice communication, collaboration, and leadership alongside technical skills.</p>
         </article>
       </div>
-      <div class="program-ladder" aria-label="FIRST robotics programs">
-        <a class="program-ladder__item" href="https://www.firstinspires.org/robotics/fll" target="_blank" rel="noopener">
-          <span>Explore</span><strong>FIRST LEGO League</strong>
-        </a>
-        <a class="program-ladder__item program-ladder__item--featured" href="https://www.firstinspires.org/programs/ftc/" target="_blank" rel="noopener">
-          <span>Florida’s program</span><strong>FIRST Tech Challenge</strong>
-        </a>
-        <a class="program-ladder__item" href="https://www.firstinspires.org/robotics/frc" target="_blank" rel="noopener">
-          <span>Go further</span><strong>FIRST Robotics Competition</strong>
-        </a>
-      </div>
       <aside class="callout">
-        <p><strong>New to FTC?</strong> We can help you find a nearby league and understand the first steps to starting a team.</p>
-        <a class="text-link" href="{{ page_dir }}/start/">How to get started <span aria-hidden="true">→</span></a>
+        <p><strong>Want to learn more?</strong> You can read more about <em>FIRST</em> Tech Challenge in our Florida-specific overview of the program.</p>
+        <a class="text-link" href="https://docs.flfirst.org/overview/">Overview of the Program <span aria-hidden="true">→</span></a>
+      </aside>
+      <aside class="callout">
+        <p><strong>Not the right fit?</strong> Learn more about <em>FIRST</em>'s programs across different age groups.</p>
+        <a class="text-link" href="https://www.firstinspires.org/programs">All <em>FIRST</em> programs <span aria-hidden="true">→</span></a>
       </aside>
     </div>
   </section>
@@ -99,17 +107,17 @@
   <section class="section section--alt" id="season" aria-labelledby="season-title">
     <div class="container">
       <header class="section__head">
-        <p class="eyebrow">02 · The season</p>
-        <h2 id="season-title">From kickoff to the championship.</h2>
-        <p class="lede">Teams progress through Florida league events, then league tournaments, the Florida Championship, and potentially the FIRST Championship.</p>
+        <p class="eyebrow">02 · Understand the Season</p>
+        <h2 id="season-title">Kickoff to Championship</h2>
+        <p class="lede">Teams progress through Florida League Meets to their League Tournaments. There they compete for advancement to the Florida Championship, and potentially the <em>FIRST</em> Championship and Premier Events around the world.</p>
       </header>
       <ol class="timeline">
-        <li class="timeline__stop"><p class="timeline__when">September</p><h3>Kickoff</h3><p>The new game is revealed and teams begin planning.</p></li>
-        <li class="timeline__stop"><p class="timeline__when">Fall</p><h3>Scrimmages</h3><p>Practice, test ideas, and learn the rhythm of event day.</p></li>
-        <li class="timeline__stop"><p class="timeline__when">Nov – Jan</p><h3>League meets</h3><p>Teams compete locally and build experience throughout the season.</p></li>
-        <li class="timeline__stop"><p class="timeline__when">Winter</p><h3>League tournaments</h3><p>Teams compete for awards and a chance to advance.</p></li>
-        <li class="timeline__stop timeline__stop--highlight"><p class="timeline__when">Spring</p><h3>Florida Championship</h3><p>Teams from across the state meet for the season’s capstone event.</p></li>
-        <li class="timeline__stop"><p class="timeline__when">After the season</p><h3>World stage</h3><p>Advancing teams can take their season further at FIRST events.</p></li>
+        <li class="timeline__stop"><p class="timeline__when">September</p><h3>Kickoff</h3><p>Game reveal; teams start designing</p></li>
+        <li class="timeline__stop"><p class="timeline__when">Fall</p><h3>Scrimmages</h3><p>Practice and test designs with no pressure</p></li>
+        <li class="timeline__stop"><p class="timeline__when">Nov – Jan</p><h3>League Meets</h3><p>Local events with cumulative rankings</p></li>
+        <li class="timeline__stop"><p class="timeline__when">Jan – Feb</p><h3>League Tournaments</h3><p>Matches, Judging, and Advancement</p></li>
+        <li class="timeline__stop timeline__stop--highlight"><p class="timeline__when">March</p><h3>Florida Championship</h3><p>Teams from across the state face off.</p></li>
+        <li class="timeline__stop"><p class="timeline__when">Apr – Jul</p><h3>World stage</h3><p>Advancing teams can take their season further.</p></li>
       </ol>
     </div>
   </section>
