@@ -87,8 +87,9 @@ test('formats source-local dates and maps known and unknown leagues', () => {
   assert.equal(formatDateTimeLabel('2026-09-13T23:59:59-05:00'), 'September 13, 2026');
   assert.throws(() => formatDateTimeLabel('2026-09-13Tinvalid'), /Invalid ISO datetime/);
   assert.throws(() => formatDateLabel('2026-02-30'), /Invalid ISO date/);
-  assert.deepEqual(leagueMapPosition({ name: 'Space Coast' }, 0), [141, 63]);
-  assert.deepEqual(leagueMapPosition({ name: 'Unknown' }, 5), [70, 62]);
+  assert.deepEqual(leagueMapPosition({ name: 'Space Coast' }, 0), [83, 31]);
+  assert.deepEqual(leagueMapPosition({ name: 'Southwest', location: 'Southern Gulf Coast' }, 0), [72, 57]);
+  assert.deepEqual(leagueMapPosition({ name: 'Unknown' }, 5), [47, 24]);
 });
 
 test('renders all routes, assets, current events, news, escaped content and data hash', async t => {
@@ -111,6 +112,7 @@ test('renders all routes, assets, current events, news, escaped content and data
   }
   assert.ok(home.indexOf('Season Update') < home.indexOf('Old news'));
   for (const text of ['&lt;Example League&gt;', 'data-league-select=', 'Approximate Florida league locations',
+    'href="../assets/florida-counties.svg"', '2025 league areas', 'with subsequent updates', 'Shared, unaffiliated, and unlisted counties are gray',
     'href="../assets/site.css"', 'href="../events/"', 'aria-pressed="true"']) {
     assert.ok(leagues.includes(text), text);
   }
@@ -132,10 +134,69 @@ test('renders all routes, assets, current events, news, escaped content and data
   assert.ok(css.includes('.hero'));
   assert.ok(js.includes('data-home-event-list'));
   assert.ok(js.includes('data-event-league-filter'));
+  assert.equal(await read('assets/florida-counties.svg'), await fs.readFile(path.join(__dirname, '../static/florida-counties.svg'), 'utf8'));
   assert.equal(hash, `${dataHash(data)}\n`);
   assert.equal(await read('.nojekyll'), '');
   await assert.rejects(fs.stat(path.join(dir, 'app.js')), { code: 'ENOENT' });
   await assert.rejects(fs.stat(path.join(dir, 'assets', 'removed.css')), { code: 'ENOENT' });
+});
+
+test('county map is copied and rendered with current league selectors', async t => {
+  const dir = await temporaryDirectory(t);
+  await renderSite(fixture(), dir);
+  const html = await fs.readFile(path.join(dir, 'leagues/index.html'), 'utf8');
+  const asset = await fs.readFile(path.join(dir, 'assets/florida-counties.svg'), 'utf8');
+  assert.equal(asset, await fs.readFile(path.join(__dirname, '../static/florida-counties.svg'), 'utf8'));
+  for (const text of ['href="../assets/florida-counties.svg"', '2025 league areas', 'with subsequent updates',
+    'Shared, unaffiliated, and unlisted counties are gray', 'data-league-select="0"',
+    'aria-label="Select &lt;Example League&gt;"']) {
+    assert.ok(html.includes(text), text);
+  }
+});
+
+test('county map uses league assignments and matching legend colors', async () => {
+  const svg = await fs.readFile(path.join(__dirname, '../static/florida-counties.svg'), 'utf8');
+  const css = await fs.readFile(path.join(__dirname, '../static/site.css'), 'utf8');
+  const template = await fs.readFile(path.join(__dirname, '../templates/pages/leagues.html'), 'utf8');
+  const expected = [
+    ['aerocoast', '#52b8cd', 'Bay,Calhoun,Escambia,Franklin,Gadsden,Gulf,Holmes,Jackson,Jefferson,Leon,Liberty,Madison,Okaloosa,Taylor,Walton,Wakulla,Washington,Santa Rosa'],
+    ['fun', '#cf91bb', 'Martin,Palm Beach,St. Lucie'],
+    ['gulf', '#efae70', 'Manatee,Pinellas'],
+    ['northeast', '#8bb9ec', 'Alachua,Baker,Bradford,Clay,Columbia,Duval,Flagler,Nassau,Putnam,St. Johns,Union'],
+    ['orlando', '#b4a1db', 'Lake,Orange,Osceola,Sumter'],
+    ['robot', '#e7c565', 'Citrus,Hernando,Hillsborough,Pasco,Polk'],
+    ['space', '#7cc9bd', 'Brevard,Volusia'],
+    ['south', '#e88989', 'Broward,Miami-Dade,Monroe'],
+    ['southwest', '#96c879', 'Charlotte,Collier,Lee,Sarasota'],
+  ];
+  const countyIds = [...svg.matchAll(/<path\s+[^>]*?id="([^"]+)"/gs)].map(match => match[1]);
+  assert.equal(countyIds.length, 67);
+  assert.equal(new Set(countyIds).size, 67);
+  assert.doesNotMatch(svg, /<path\s+[^>]*?style=/s);
+  assert.match(svg, /path \{ fill: #a8b7c8;/);
+  const svgStyles = svg.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const rules = [...svgStyles.matchAll(/([^{}]+)\{\s*fill:\s*(#[0-9a-f]{6});\s*\}/g)];
+  const assigned = new Set();
+  for (const [legend, color, names] of expected) {
+    const counties = names.split(',');
+    const rule = rules.find(match => match[2] === color);
+    assert.ok(rule, `missing ${legend} color`);
+    const selectors = [...rule[1].matchAll(/\[id="([^"]+)"\]/g)].map(match => match[1]);
+    assert.deepEqual(selectors.sort(), counties.sort(), legend);
+    for (const county of counties) {
+      assert.ok(countyIds.includes(county), county);
+      assert.ok(!assigned.has(county), `${county} assigned twice`);
+      assigned.add(county);
+    }
+    assert.ok(template.includes(`fl-map-legend__swatch--${legend}`), legend);
+    assert.ok(css.includes(`.fl-map-legend__swatch--${legend} { background: ${color}; }`), legend);
+  }
+  for (const county of ['Seminole', 'Hendry', 'Marion']) {
+    assert.ok(countyIds.includes(county));
+    assert.ok(!assigned.has(county), `${county} must remain neutral`);
+  }
+  assert.ok(template.includes('fl-map-legend__swatch--neutral'));
+  assert.ok(css.includes('.fl-map-legend__swatch--neutral { background: #a8b7c8; }'));
 });
 
 test('homepage involvement cards link to their current destinations', async t => {

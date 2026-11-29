@@ -34,6 +34,18 @@ Monday–Sunday event week on the homepage, filters the full schedule by league,
 and enhances the league directory. New API content appears after the next
 build, while the homepage's upcoming-event view advances as dates pass.
 
+The Leagues page's county colors use the
+[2025 Florida league descriptions](https://ftc-events.firstinspires.org/2025/region/USFL)
+as a baseline, updated to move Sarasota, Lee, Collier, and Charlotte from Gulf
+Coast to the current Southwest league and add Baker, Bradford, Columbia, Flagler,
+Putnam, and Union to Northeast Florida. Alachua was already included in
+Northeast Florida. Volusia, previously shared with Orlando Robotics, is assigned
+to Space Coast, and Marion is unaffiliated rather than assigned to ROBOT.
+Shared, unaffiliated, and otherwise unlisted counties are neutral. To update the boundaries, edit the
+county ID selectors and colors in `static/florida-counties.svg` and the matching
+legend in `templates/pages/leagues.html` and `static/site.css`. The numbered
+markers represent the current API league listing and are approximate.
+
 ## Audience pathways
 
 - Families can learn what FTC is, find their local league, and contact the

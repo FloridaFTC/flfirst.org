@@ -9,28 +9,38 @@
       <header class="section__head section__head--light">
         <p class="eyebrow">Florida’s community</p>
         <h1 id="league-title">Find your league.</h1>
-        <p class="lede lede--dark">Select a marker or league name to preview details. Map locations are approximate; use the complete listing below for each league’s information.</p>
+        <p class="lede lede--dark">Select a marker or league name to preview details. Markers are approximate; use the complete listing below for each league’s information.</p>
       </header>
       <div class="league-finder__layout">
         <figure class="fl-map-panel">
-          <svg class="fl-map" viewBox="0 0 176 148" role="img" aria-labelledby="fl-map-title fl-map-desc">
+          <svg class="fl-map" viewBox="0 0 96.400002 82.379997" role="group" aria-labelledby="fl-map-title fl-map-desc">
             <title id="fl-map-title">Approximate Florida league locations</title>
-            <desc id="fl-map-desc">A stylized outline of Florida with numbered, selectable league markers.</desc>
-            <path class="fl-map__land" d="M10 14 26 9 52 6 78 7 100 10 114 11 123 14 129 22 137 33 144 46 151 54 147 61 151 69 157 79 159 88 155 98 149 106 141 115 133 112 128 104 123 94 118 88 113 80 109 72 104 63 98 51 94 41 87 32 78 26 68 24 56 20 47 23 38 20 26 20 16 18 Z"/>
-            <path class="fl-map__keys" d="M139 116 C 134 121, 129 125, 124 128 C 120 130, 117 132, 115 134"/>
-            <text class="fl-map__label" x="30" y="66">GULF OF</text>
-            <text class="fl-map__label" x="30" y="74">MEXICO</text>
-            <text class="fl-map__label" x="140" y="26">ATLANTIC</text>
-            <text class="fl-map__label" x="140" y="34">OCEAN</text>
+            <desc id="fl-map-desc">Florida counties colored by league, based on the 2025 areas with subsequent updates, and numbered, selectable markers for current leagues. Shared, unaffiliated, and unlisted counties are gray.</desc>
+            <image href="{{ page_dir }}/assets/florida-counties.svg" width="96.400002" height="82.379997"/>
             {% for league in leagues %}
               <g class="league-marker" data-league-select="{{ loop.index0 }}" transform="translate({{ league.map_x }} {{ league.map_y }})" role="button" tabindex="0" aria-label="Select {{ league.name }}" aria-pressed="{% if loop.first %}true{% else %}false{% endif %}">
-                <circle r="7"/>
-                <text y="2.7">{{ loop.index }}</text>
+                <circle r="2.4"/>
+                <text y="0.9">{{ loop.index }}</text>
                 <title>{{ league.name }}</title>
               </g>
             {% endfor %}
           </svg>
-          <figcaption class="fl-map-panel__caption">Approximate league areas · Select a marker or name</figcaption>
+          <figcaption class="fl-map-panel__caption">
+            County colors show <a href="https://ftc-events.firstinspires.org/2025/region/USFL">2025 league areas</a> with subsequent updates; markers show approximate locations for the current listing.
+            Shared, unaffiliated, and unlisted counties are gray.
+          </figcaption>
+          <ul class="fl-map-legend" aria-label="County colors by league">
+            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--aerocoast"></span>AeroCoast</li>
+            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--fun"></span>FIRST United Network</li>
+            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--gulf"></span>Gulf Coast</li>
+            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--northeast"></span>Northeast Florida</li>
+            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--orlando"></span>Orlando Robotics</li>
+            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--robot"></span>ROBOT</li>
+            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--space"></span>Space Coast</li>
+            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--south"></span>South Florida</li>
+            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--southwest"></span>Southwest</li>
+            <li><span class="fl-map-legend__swatch fl-map-legend__swatch--neutral"></span>Shared, unaffiliated, or unlisted</li>
+          </ul>
         </figure>
         <div class="league-selector">
           <h2 class="league-selector__title">Choose a league</h2>

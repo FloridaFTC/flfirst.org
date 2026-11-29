@@ -469,16 +469,27 @@ time { font-variant-numeric: tabular-nums; }
   background: rgba(255, 255, 255, 0.04);
 }
 .fl-map { width: min(100%, 31rem); height: auto; margin: auto; overflow: visible; }
-.fl-map__land { fill: rgba(56, 182, 221, 0.2); stroke: #77d7ed; stroke-width: 1.6; stroke-linejoin: round; }
-.fl-map__keys { fill: none; stroke: #77d7ed; stroke-width: 1.5; stroke-dasharray: 3 3.4; stroke-linecap: round; }
-.fl-map__label { fill: rgba(255, 255, 255, 0.4); font-family: var(--font-display); font-size: 4.6px; letter-spacing: 0.9px; }
 .league-marker { cursor: pointer; }
-.league-marker circle { fill: var(--orange); stroke: var(--navy-950); stroke-width: 1; transition: r 140ms ease, fill 140ms ease; }
-.league-marker text { fill: var(--navy-950); font-family: var(--font-display); font-size: 6.4px; font-weight: 700; text-anchor: middle; pointer-events: none; }
-.league-marker[aria-pressed="true"] circle, .league-marker:hover circle { fill: #facc15; r: 8; }
+.league-marker circle { fill: var(--orange); stroke: var(--navy-950); stroke-width: 0.4; transition: r 140ms ease, fill 140ms ease; }
+.league-marker text { fill: var(--navy-950); font-family: var(--font-display); font-size: 2.2px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.league-marker[aria-pressed="true"] circle, .league-marker:hover circle { fill: #facc15; r: 2.8; }
 .league-marker:focus-visible { outline: none; }
-.league-marker:focus-visible circle { stroke: #fff; stroke-width: 2.5; }
+.league-marker:focus-visible circle { stroke: #fff; stroke-width: 0.8; }
 .fl-map-panel__caption { margin-top: 1rem; color: #b9c4da; font-size: 0.82rem; text-align: center; }
+.fl-map-panel__caption a { color: #a7e4f4; text-decoration: underline; }
+.fl-map-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.35rem 0.75rem; margin: 1rem 0 0; padding: 0; list-style: none; color: #dfe6f5; font-size: 0.75rem; line-height: 1.4; }
+.fl-map-legend li { display: flex; align-items: center; gap: 0.45rem; }
+.fl-map-legend__swatch { flex: none; width: 0.85rem; height: 0.85rem; border-radius: 0.15rem; }
+.fl-map-legend__swatch--aerocoast { background: #52b8cd; }
+.fl-map-legend__swatch--fun { background: #cf91bb; }
+.fl-map-legend__swatch--gulf { background: #efae70; }
+.fl-map-legend__swatch--northeast { background: #8bb9ec; }
+.fl-map-legend__swatch--orlando { background: #b4a1db; }
+.fl-map-legend__swatch--robot { background: #e7c565; }
+.fl-map-legend__swatch--space { background: #7cc9bd; }
+.fl-map-legend__swatch--south { background: #e88989; }
+.fl-map-legend__swatch--southwest { background: #96c879; }
+.fl-map-legend__swatch--neutral { background: #a8b7c8; }
 .league-selector__title { margin-bottom: 0.7rem; color: #fff; font-size: 1.15rem; }
 .league-selector__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; max-height: 15rem; overflow-y: auto; }
 .league-selector__option {

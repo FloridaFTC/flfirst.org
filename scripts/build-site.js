@@ -96,20 +96,20 @@ function formatDateTimeLabel(value) {
 function leagueMapPosition(league, index) {
   const identity = `${league.name ?? ''} ${league.location ?? ''}`.toLowerCase();
   const locations = [
-    [['aerocoast', 'panhandle', 'northwest'], [38, 19]],
-    [['northeast', 'north east', 'jacksonville'], [124, 20]],
-    [['south florida', 'miami'], [146, 103]],
-    [['first united', 'f.u.n', 'palm beach'], [150, 88]],
-    [['space coast', 'brevard'], [141, 63]],
-    [['orlando'], [130, 50]],
-    [['gulf coast', 'pinellas'], [105, 70]],
-    [['southwest', 'fort myers', 'naples'], [118, 88]],
-    [['robot', 'tampa', 'central florida'], [119, 62]],
+    [['aerocoast', 'panhandle', 'northwest'], [29, 11]],
+    [['northeast', 'north east', 'jacksonville'], [67, 10]],
+    [['south florida', 'miami'], [91, 67]],
+    [['first united', 'f.u.n', 'palm beach'], [88, 52]],
+    [['space coast', 'brevard'], [83, 31]],
+    [['orlando'], [76, 27]],
+    [['southwest', 'fort myers', 'naples'], [72, 57]],
+    [['gulf coast', 'pinellas'], [58, 42]],
+    [['robot', 'tampa', 'central florida'], [66, 37]],
   ];
   for (const [terms, point] of locations) {
     if (terms.some(term => identity.includes(term))) return point;
   }
-  return [42 + (index % 4) * 28, 38 + Math.floor(index / 4) * 24];
+  return [40 + (index % 4) * 7, 18 + Math.floor(index / 4) * 6];
 }
 
 function compareStrings(a, b) {
