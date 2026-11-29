@@ -118,9 +118,12 @@ test('renders all routes, assets, current events, news, escaped content and data
     assert.ok(leagues.includes(text), text);
   }
   for (const text of ['Regional Event', '2026-10-10', 'Event Center', 'Example League League',
-    'data-event-league-filter', 'Statewide event', 'data-event-date-end="2026-09-20"']) {
+    'data-event-league-filter', 'Statewide event', 'data-event-date-end="2026-09-20"',
+    'data-event-controls hidden', 'value="date" checked', 'value="league"']) {
     assert.ok(events.includes(text), text);
   }
+  assert.match(events, /<section class="section section--dark page-intro">[\s\S]*?<h1>Florida events\.<\/h1>[\s\S]*?data-event-controls hidden[\s\S]*?<\/section>\s*<section class="section" aria-label="Event schedule">/);
+  assert.doesNotMatch(events, /Full schedule|full-schedule-title|events this season\./);
   for (const html of [home, events]) {
     assert.match(html, /<a class="event-card[^"]*"[\s\S]*?href="https:\/\/example\.com\/event" target="_blank" rel="noopener" aria-label="Regional Event"[\s\S]*?data-event-card[\s\S]*?<h3>Regional Event<\/h3>[\s\S]*?<\/a>/);
     assert.match(html, /<time datetime="2026-10-10">October 10, 2026<\/time> through <time datetime="2026-10-11">October 11, 2026<\/time>/);
@@ -310,7 +313,9 @@ test('empty collections show empty states and plural league count', async t => {
   await renderSite(data, dir);
   assert.match(await fs.readFile(path.join(dir, 'index.html'), 'utf8'), /<dt>Local leagues<\/dt><dd>2<\/dd>/);
   assert.match(await fs.readFile(path.join(dir, 'index.html'), 'utf8'), /There is no news available yet/);
-  assert.match(await fs.readFile(path.join(dir, 'events/index.html'), 'utf8'), /Event information is not available yet/);
+  const events = await fs.readFile(path.join(dir, 'events/index.html'), 'utf8');
+  assert.match(events, /Event information is not available yet/);
+  assert.doesNotMatch(events, /data-event-controls/);
   assert.match(await fs.readFile(path.join(dir, 'leagues/index.html'), 'utf8'), /League information is not available yet/);
 });
 

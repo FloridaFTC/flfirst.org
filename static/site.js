@@ -91,24 +91,61 @@ if (homeEventList) {
   }
 }
 
-const leagueFilter = document.querySelector("[data-event-league-filter]");
-if (leagueFilter) {
-  const eventList = document.querySelector("[data-event-list]");
+const eventList = document.querySelector("[data-event-list]");
+if (eventList) {
+  const controls = document.querySelector("[data-event-controls]");
+  const leagueFilter = controls.querySelector("[data-event-league-filter]");
+  const viewControls = Array.from(controls.querySelectorAll("[name='event-view']"));
   const cards = Array.from(eventList.querySelectorAll("[data-event-card]"));
   const status = document.querySelector("[data-event-filter-status]");
   const emptyState = document.querySelector("[data-event-filter-empty]");
 
-  const applyFilter = () => {
+  const renderEvents = () => {
     const selectedLeague = leagueFilter.value;
-    const visibleCards = cards.filter((card) => {
-      const visible = selectedLeague === "all" || card.dataset.eventLeague === selectedLeague;
-      card.hidden = !visible;
-      return visible;
+    const visibleCards = cards.filter((card) => selectedLeague === "all" || card.dataset.eventLeague === selectedLeague);
+    const view = viewControls.find((control) => control.checked).value;
+    const groups = new Map();
+
+    if (view === "date") {
+      const today = floridaToday();
+      groups.set("Upcoming events", []);
+      groups.set("Past events", []);
+      visibleCards.forEach((card) => {
+        const group = parseIsoDate(card.dataset.eventDateEnd) < today ? "Past events" : "Upcoming events";
+        groups.get(group).push(card);
+      });
+    } else {
+      const names = [...new Set(visibleCards.map((card) => card.dataset.eventLeague))]
+        .sort((a, b) => a === "Statewide" ? -1 : b === "Statewide" ? 1 : a.localeCompare(b));
+      names.forEach((name) => {
+        groups.set(name === "Statewide" ? "Statewide events" : `${name} League`,
+          visibleCards.filter((card) => card.dataset.eventLeague === name));
+      });
+    }
+
+    const sections = [];
+    groups.forEach((groupCards, title) => {
+      if (!groupCards.length) return;
+      const section = document.createElement("section");
+      section.className = "event-group";
+      const heading = document.createElement("h2");
+      heading.textContent = title;
+      const grid = document.createElement("div");
+      grid.className = "event-grid event-grid--full";
+      grid.append(...groupCards);
+      section.append(heading, grid);
+      sections.push(section);
     });
+    eventList.replaceChildren(...sections);
     status.textContent = `Showing ${visibleCards.length} of ${cards.length} events.`;
     emptyState.hidden = visibleCards.length > 0;
   };
 
-  leagueFilter.addEventListener("change", applyFilter);
-  applyFilter();
+  leagueFilter.addEventListener("change", renderEvents);
+  viewControls.forEach((control) => control.addEventListener("change", renderEvents));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) renderEvents();
+  });
+  renderEvents();
+  controls.hidden = false;
 }

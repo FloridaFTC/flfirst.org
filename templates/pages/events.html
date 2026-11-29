@@ -2,24 +2,21 @@
 {% from "macros/event_card.html" import render_event_card %}
 
 {% block title %}Events | Florida FTC{% endblock %}
-{% block description %}Browse the full current-season Florida FIRST Tech Challenge event schedule by league.{% endblock %}
+{% block description %}Browse the full current-season Florida FIRST Tech Challenge event schedule by date or league.{% endblock %}
 
 {% block content %}
-  <section class="section section--alt page-intro">
+  <section class="section section--dark page-intro">
     <div class="container">
-      <p class="eyebrow">Season calendar</p>
+      <p class="eyebrow eyebrow--light">Season calendar</p>
       <h1>Florida events.</h1>
-      <p class="lede">The complete current-season schedule, with event information sourced at build time.</p>
-    </div>
-  </section>
-  <section class="section" aria-labelledby="full-schedule-title">
-    <div class="container">
-      <header class="section__head section__head--split">
-        <div>
-          <p class="eyebrow">Full schedule</p>
-          <h2 id="full-schedule-title">{{ events|length }} events this season.</h2>
-        </div>
-        {% if event_leagues|length %}
+      <p class="lede lede--dark">The complete current-season schedule, with event information sourced at build time.</p>
+      {% if events|length %}
+        <div class="event-controls" data-event-controls hidden>
+          <fieldset class="event-view">
+            <legend>View events</legend>
+            <label><input type="radio" name="event-view" value="date" checked> By date</label>
+            <label><input type="radio" name="event-view" value="league"> By league</label>
+          </fieldset>
           <div class="event-filter">
             <label for="event-league-filter">Filter by league</label>
             <select id="event-league-filter" data-event-league-filter>
@@ -29,14 +26,20 @@
               {% endfor %}
             </select>
           </div>
-        {% endif %}
-      </header>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+  <section class="section" aria-label="Event schedule">
+    <div class="container">
       <p class="event-status" data-event-filter-status role="status" aria-live="polite"></p>
       {% if events|length %}
-        <div class="event-grid event-grid--full" data-event-list>
-          {% for event in events %}
-            {{ render_event_card(event) }}
-          {% endfor %}
+        <div data-event-list>
+          <div class="event-grid event-grid--full">
+            {% for event in events %}
+              {{ render_event_card(event) }}
+            {% endfor %}
+          </div>
         </div>
         <p class="empty-state" data-event-filter-empty hidden>No events match this league.</p>
       {% else %}

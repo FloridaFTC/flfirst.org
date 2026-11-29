@@ -30,9 +30,13 @@ Nunjucks renders pages and copies shared CSS and
 JavaScript from `static/` into `docs/assets/`. The build fetches and hashes
 season, region, news, event, and league data; templates render the pages and
 content at build time. Lightweight browser JavaScript selects the next
-Monday–Sunday event week on the homepage and filters the full schedule by league.
+Monday–Sunday event week on the homepage. On the full schedule, visitors can
+filter by league and view events by date (with completed events separated) or
+by league (with statewide events first). Dates are evaluated in Florida time;
+multi-day events remain upcoming through their final day. Without JavaScript,
+the complete schedule remains available in date order.
 New API content appears after the next
-build, while the homepage's upcoming-event view advances as dates pass.
+build, while the date-based views advance as dates pass.
 
 The Leagues page's county colors use the
 [2025 Florida league descriptions](https://ftc-events.firstinspires.org/2025/region/USFL)
