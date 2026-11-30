@@ -152,6 +152,7 @@ async function renderSite(data, outputDir) {
   await fs.rm(path.join(outputDir, 'start'), { recursive: true, force: true });
   await fs.rm(path.join(outputDir, 'get-involved'), { recursive: true, force: true });
   await fs.cp(path.join(ROOT, 'static'), path.join(outputDir, 'assets'), { recursive: true });
+  await fs.copyFile(path.join(ROOT, 'static', 'favicon.ico'), path.join(outputDir, 'favicon.ico'));
   for (const [template, route] of Object.entries(PAGES)) {
     const pageDir = path.join(outputDir, route);
     await fs.mkdir(pageDir, { recursive: true });

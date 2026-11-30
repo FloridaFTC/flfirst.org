@@ -69,8 +69,9 @@ Edit source files in `templates/`, `static/`, and `scripts/`. Do not edit
 `docs/` directly: it is a generated GitHub Pages artifact and is excluded from
 Git.
 
-Nunjucks renders templates at build time, and static CSS and JavaScript are
-copied from `static/` into `docs/assets/`. The generated routes are `/`,
+Nunjucks renders templates at build time, and static assets are copied from
+`static/` into `docs/assets/`. The favicon is also copied to `docs/favicon.ico`
+so browsers can load it at the site root. The generated routes are `/`,
 `/leagues/`, `/events/`, and `/teams/`.
 
 ## League map boundaries

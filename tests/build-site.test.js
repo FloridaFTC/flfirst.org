@@ -115,9 +115,13 @@ test('renders all routes, assets, current events, news, escaped content and data
     read('assets/site.js'), read('data-hash.txt'),
   ]);
   assert.ok(home.includes(`<meta name="source-data-hash" content="${dataHash(data)}">`));
+  assert.ok(home.includes('href="./favicon.ico"'));
   for (const text of ['Florida FIRST Tech Challenge', 'Current Season', '<dd>12</dd>',
     'href="./assets/site.css"', 'Season Update', 'Regional Event', 'data-home-event-card']) {
     assert.ok(home.includes(text), text);
+  }
+  for (const html of [leagues, events, teams]) {
+    assert.ok(html.includes('href="../favicon.ico"'));
   }
   assert.match(home, /<img class="hero__image" src="\.\/assets\/header\.jpg" alt="A competition robot on the playing field"/);
   assert.match(css, /\.hero__image\s*\{[^}]*object-fit:\s*cover\s*;[^}]*object-position:\s*top left\s*;/);
@@ -187,6 +191,8 @@ test('renders all routes, assets, current events, news, escaped content and data
   assert.ok(css.includes('.hero'));
   assert.ok(js.includes('data-home-event-list'));
   assert.ok(js.includes('data-event-league-filter'));
+  assert.deepEqual(await fs.readFile(path.join(dir, 'favicon.ico')),
+    await fs.readFile(path.join(__dirname, '../static/favicon.ico')));
   assert.equal(await read('assets/florida-counties.svg'), await fs.readFile(path.join(__dirname, '../static/florida-counties.svg'), 'utf8'));
   for (const asset of ['header.jpg', 'ftc.svg', 'partners/rtx.svg',
     'partners/visit-central-florida.svg', 'partners/infinity-insurance-agency.svg']) {
