@@ -60,7 +60,7 @@ node scripts/build-site.js hash /tmp/site-data.json
 node scripts/build-site.js build /tmp/site-data.json
 ```
 
-Fetching fails on HTTP, JSON, or API errors. `docs/.data-hash` is the hash of
+Fetching fails on HTTP, JSON, or API errors. `docs/data-hash.txt` is the hash of
 the JSON used for the generated site.
 
 ## Source and generated files

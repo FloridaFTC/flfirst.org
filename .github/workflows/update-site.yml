@@ -60,7 +60,7 @@ jobs:
             echo "PUBLISHED_SITE_URL is unset; assuming this is the first deployment."
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           elif published_hash="$(curl --fail --silent --show-error --location --max-time 15 \
-            "${PUBLISHED_SITE_URL%/}/.data-hash" 2>/dev/null)"; then
+            "${PUBLISHED_SITE_URL%/}/data-hash.txt" 2>/dev/null)"; then
             current_hash="$(node scripts/build-site.js hash "$RUNNER_TEMP/site-data.json")"
             if [[ "$published_hash" == "$current_hash" ]]; then
               echo "Published data is unchanged; skipping build and deployment."

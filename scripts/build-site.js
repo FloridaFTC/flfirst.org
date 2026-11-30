@@ -167,7 +167,7 @@ async function renderSite(data, outputDir) {
     await fs.writeFile(path.join(pageDir, 'index.html'), html, 'utf8');
   }
   await fs.rm(path.join(outputDir, 'app.js'), { force: true });
-  await fs.writeFile(path.join(outputDir, '.data-hash'), `${hash}\n`, 'ascii');
+  await fs.writeFile(path.join(outputDir, 'data-hash.txt'), `${hash}\n`, 'ascii');
   await fs.writeFile(path.join(outputDir, '.nojekyll'), '', 'ascii');
 }
 

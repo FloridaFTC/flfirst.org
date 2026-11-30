@@ -77,7 +77,7 @@ dataset.
 
 GitHub Actions runs daily at 06:23 UTC and may be started manually or by
 source pushes. It fetches data, tests the repository, and compares the fetched
-data hash with `/ .data-hash` on the published site:
+data hash with `/data-hash.txt` on the published site:
 
 - an unchanged hash skips scheduled or manual builds;
 - changed data builds and deploys;

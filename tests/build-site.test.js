@@ -112,7 +112,7 @@ test('renders all routes, assets, current events, news, escaped content and data
   const [home, leagues, events, teams, css, js, hash] = await Promise.all([
     read('index.html'), read('leagues/index.html'), read('events/index.html'), read('teams/index.html'),
     read('assets/site.css'),
-    read('assets/site.js'), read('.data-hash'),
+    read('assets/site.js'), read('data-hash.txt'),
   ]);
   assert.ok(home.includes(`<meta name="source-data-hash" content="${dataHash(data)}">`));
   for (const text of ['Florida FIRST Tech Challenge', 'Current Season', '<dd>12</dd>',
@@ -431,7 +431,7 @@ test('hash command reads the same snapshot used by rendering', async t => {
   await fs.writeFile(file, JSON.stringify(data));
   const hash = execFileSync(process.execPath, [path.join(__dirname, '../scripts/build-site.js'), 'hash', file], { encoding: 'utf8' });
   await renderSite(data, dir);
-  assert.equal(hash, await fs.readFile(path.join(dir, '.data-hash'), 'utf8'));
+  assert.equal(hash, await fs.readFile(path.join(dir, 'data-hash.txt'), 'utf8'));
 });
 
 test('workflow only builds when data changed, on source pushes, or on first deployment', async t => {
@@ -444,10 +444,11 @@ test('workflow only builds when data changed, on source pushes, or on first depl
   assert.match(workflow, /outputs:\n      deploy: \$\{\{ steps\.deployment_check\.outputs\.deploy \}\}/);
   assert.match(workflow, /deploy:\n    needs: update\n    if: needs\.update\.outputs\.deploy == 'true'\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: \$\{\{ steps\.deployment\.outputs\.page_url \}\}\n    steps:\n      - name: Deploy to GitHub Pages\n        id: deployment\n        uses: actions\/deploy-pages@v5/);
   await fs.writeFile(path.join(dir, 'site-data.json'), JSON.stringify(fixture()));
-  await fs.writeFile(path.join(dir, 'curl'), '#!/bin/sh\n[ "$MOCK_CURL_FAIL" != true ] || exit 22\nprintf "%s\\n" "$MOCK_HASH"\n', { mode: 0o755 });
+  await fs.writeFile(path.join(dir, 'curl'), '#!/bin/sh\nfor arg do :; done\nprintf "%s\\n" "$arg" > "$MOCK_CURL_URL_FILE"\n[ "$MOCK_CURL_FAIL" != true ] || exit 22\nprintf "%s\\n" "$MOCK_HASH"\n', { mode: 0o755 });
   const output = path.join(dir, 'output');
+  const curlUrl = path.join(dir, 'curl-url');
   for (const [event, url, hash, fail, expected] of [
-    ['schedule', 'https://example.com', dataHash(fixture()), 'false', 'false'],
+    ['schedule', 'https://example.com/site/', dataHash(fixture()), 'false', 'false'],
     ['workflow_dispatch', 'https://example.com', 'different', 'false', 'true'],
     ['push', 'https://example.com', dataHash(fixture()), 'false', 'true'],
     ['schedule', '', '', 'false', 'true'],
@@ -457,8 +458,12 @@ test('workflow only builds when data changed, on source pushes, or on first depl
     execFileSync('bash', ['-e', '-c', script], {
       cwd: path.join(__dirname, '..'),
       env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, RUNNER_TEMP: dir, GITHUB_OUTPUT: output,
-        GITHUB_EVENT_NAME: event, PUBLISHED_SITE_URL: url, MOCK_HASH: hash, MOCK_CURL_FAIL: fail },
+        GITHUB_EVENT_NAME: event, PUBLISHED_SITE_URL: url, MOCK_HASH: hash, MOCK_CURL_FAIL: fail,
+        MOCK_CURL_URL_FILE: curlUrl },
     });
     assert.equal(await fs.readFile(output, 'utf8'), `deploy=${expected}\n`);
+    if (event !== 'push' && url) {
+      assert.equal(await fs.readFile(curlUrl, 'utf8'), `${url.replace(/\/$/, '')}/data-hash.txt\n`);
+    }
   }
 });
