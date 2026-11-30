@@ -133,7 +133,9 @@ test('renders all routes, assets, current events, news, escaped content and data
     'href="https://docs.flfirst.org/sponsors/visit-central-florida/"',
     'href="https://docs.flfirst.org/sponsors/infinity-insurance-agency/"',
     'href="./leagues/"', 'href="./events/"', 'href="./teams/"',
-    'Learn about FIRST']) {
+    'href="https://www.zeffy.com/en-US/donation-form/florida-first-tech-challenge"',
+    'Donate', 'Orlando Robotics Foundation', 'formerly also known as FTC®',
+    'For Inspiration and Recognition of Science and Technology (FIRST)']) {
     assert.ok(footer.includes(text), text);
   }
   assert.ok(footer.indexOf('site-footer__partners') < footer.indexOf('site-footer__sitemap'));
