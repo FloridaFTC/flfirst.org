@@ -14,7 +14,7 @@
   {% if has_end %}{% set end_date = event.date_end|date_parts %}{% endif %}
   {% set crosses_month = has_end and (start_date.month != end_date.month or start_date.year != end_date.year) %}
   <a class="event-card{% if home %} event-card--compact{% endif %}{% if crosses_month %} event-card--date-range{% endif %}"
-           href="{{ event.url }}" target="_blank" rel="noopener" aria-label="{{ event.name }}"
+           href="{{ event.url }}" target="_blank" rel="noopener" aria-label="{{ event.name }}{% if event.virtual %}, virtual event{% endif %}"
            data-event-card
            data-event-league="{{ league_name }}"
            data-event-date-start="{{ event.date_start }}"
@@ -37,7 +37,9 @@
     <div class="event-card__body">
       <p class="event-card__type">{{ event.type }}</p>
       <h3>{{ event.name }}</h3>
-      {% if event.location %}
+      {% if event.virtual %}
+        <p class="event-card__location">Virtual event</p>
+      {% elif event.location %}
         <p class="event-card__location">
           {{ event.location.name }}{% if event.location.city %} · {{ event.location.city }}{% endif %}
         </p>

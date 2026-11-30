@@ -303,6 +303,38 @@ test('event date stacks cover same-day, cross-month and cross-year ranges', asyn
   }
 });
 
+test('virtual event cards replace the location on the homepage and schedule', async t => {
+  const dir = await temporaryDirectory(t);
+  const data = fixture();
+  const event = data.events.events[1];
+  data.events.events = [
+    { ...event, name: 'Virtual with venue', virtual: true },
+    { ...event, name: 'Virtual without venue', virtual: true, location: null },
+    { ...event, name: 'In-person event', virtual: false },
+    { ...event, name: 'Hybrid event', virtual: false, format: 'Hybrid' },
+    { ...event, name: 'No virtual field' },
+    { ...event, name: 'No venue', virtual: false, location: null },
+  ];
+  await renderSite(data, dir);
+  for (const file of ['index.html', 'events/index.html']) {
+    const html = await fs.readFile(path.join(dir, file), 'utf8');
+    const cards = html.match(/<a class="event-card[\s\S]*?<\/a>/g);
+    for (const name of ['Virtual with venue', 'Virtual without venue']) {
+      const card = cards.find(item => item.includes(`>${name}</h3>`));
+      assert.match(card, new RegExp(`aria-label="${name}, virtual event"`));
+      assert.match(card, /<p class="event-card__location">Virtual event<\/p>/);
+      assert.doesNotMatch(card, /Event Center|Tampa/);
+    }
+    for (const name of ['In-person event', 'Hybrid event', 'No virtual field']) {
+      const card = cards.find(item => item.includes(`>${name}</h3>`));
+      assert.match(card, /Event Center · Tampa/);
+      assert.doesNotMatch(card, /Virtual event/);
+    }
+    const noVenue = cards.find(item => item.includes('>No venue</h3>'));
+    assert.doesNotMatch(noVenue, /event-card__location/);
+  }
+});
+
 test('empty collections show empty states and plural league count', async t => {
   const dir = await temporaryDirectory(t);
   const data = fixture();
