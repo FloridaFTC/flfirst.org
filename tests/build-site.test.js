@@ -407,6 +407,8 @@ test('workflow only builds when data changed, on source pushes, or on first depl
   assert.ok(match, 'deployment check script exists');
   const script = match[1].split('\n').map(line => line.replace(/^          /, '')).join('\n');
   assert.match(workflow, /name: Build the site\n        if: steps\.deployment_check\.outputs\.deploy == 'true'/);
+  assert.match(workflow, /outputs:\n      deploy: \$\{\{ steps\.deployment_check\.outputs\.deploy \}\}/);
+  assert.match(workflow, /deploy:\n    needs: update\n    if: needs\.update\.outputs\.deploy == 'true'\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: \$\{\{ steps\.deployment\.outputs\.page_url \}\}\n    steps:\n      - name: Deploy to GitHub Pages\n        id: deployment\n        uses: actions\/deploy-pages@v5/);
   await fs.writeFile(path.join(dir, 'site-data.json'), JSON.stringify(fixture()));
   await fs.writeFile(path.join(dir, 'curl'), '#!/bin/sh\n[ "$MOCK_CURL_FAIL" != true ] || exit 22\nprintf "%s\\n" "$MOCK_HASH"\n', { mode: 0o755 });
   const output = path.join(dir, 'output');
