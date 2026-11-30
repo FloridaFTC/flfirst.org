@@ -38,9 +38,9 @@ function fixture() {
     ] },
     teams: { teams: [
       { number: 1234, name: 'Team <One>', url: 'https://example.com/team/1234',
-        location: { city: 'Tampa' }, league: { code: 'EX', name: '<Example League>' } },
+        location: { city: 'Tampa' }, league: { code: 'EX', name: '<Example League>' }, rookie_year: 2007 },
       { number: 20, name: 'Unaffiliated', url: 'https://example.com/team/20',
-        location: null, league: null },
+        location: null, league: null, rookie_year: null },
       { number: 101, name: 'Another team', url: 'https://example.com/team/101',
         location: { city: 'Orlando' }, league: { code: 'EX', name: '<Example League>' } },
     ] },
@@ -148,6 +148,9 @@ test('renders all routes, assets, current events, news, escaped content and data
     assert.ok(teams.includes(text), text);
   }
   assert.ok(home.includes('href="./teams/"'));
+  assert.match(teams, /<span class="team-list__number">#1234<\/span>\s*<span class="team-list__since">est. 2007<\/span>/);
+  assert.match(teams, /<span class="team-list__number">#20<\/span>\s*<\/span>/);
+  assert.match(teams, /<span class="team-list__number">#101<\/span>\s*<\/span>/);
   assert.ok(teams.indexOf('#20') < teams.indexOf('#101'));
   assert.ok(teams.indexOf('#101') < teams.indexOf('#1234'));
   assert.deepEqual(data.teams.teams.map(team => team.number), [1234, 20, 101]);

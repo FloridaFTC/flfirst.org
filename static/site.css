@@ -454,7 +454,9 @@ time { font-variant-numeric: tabular-nums; }
 .team-list__link { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.1rem 0.8rem; height: 100%; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 0.7rem; color: var(--ink); background: #fff; }
 .team-list__link:hover { border-color: var(--orange-deep); text-decoration: none; }
 .team-list__link:hover .team-list__name { color: var(--orange-deep); text-decoration: underline; }
-.team-list__number { grid-row: span 2; color: var(--orange-deep); font-weight: 700; }
+.team-list__identity { grid-row: span 2; display: flex; flex-direction: column; align-items: center; }
+.team-list__number { color: var(--orange-deep); font-weight: 700; }
+.team-list__since { margin-top: 4px; color: var(--ink-soft); font-size: 0.7rem; white-space: nowrap; }
 .team-list__name { font-weight: 700; overflow-wrap: anywhere; }
 .team-list__detail { color: var(--ink-soft); font-size: 0.84rem; overflow-wrap: anywhere; }
 

@@ -33,7 +33,10 @@
           {% for team in teams %}
             <li class="team-list__item" data-team-card data-team-league="{% if team.league %}league:{{ team.league.code }}{% else %}unassigned{% endif %}">
               <a class="team-list__link" href="{{ team.url }}">
-                <span class="team-list__number">#{{ team.number }}</span>
+                <span class="team-list__identity">
+                  <span class="team-list__number">#{{ team.number }}</span>
+                  {% if team.rookie_year %}<span class="team-list__since">est. {{ team.rookie_year }}</span>{% endif %}
+                </span>
                 <span class="team-list__name">{{ team.name }}</span>
                 <span class="team-list__detail">{% if team.location.city %}{{ team.location.city }} · {% endif %}{% if team.league %}{{ team.league.name }}{% else %}No league assigned{% endif %}</span>
               </a>
