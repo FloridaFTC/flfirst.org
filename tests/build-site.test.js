@@ -119,6 +119,8 @@ test('renders all routes, assets, current events, news, escaped content and data
     'href="./assets/site.css"', 'Season Update', 'Regional Event', 'data-home-event-card']) {
     assert.ok(home.includes(text), text);
   }
+  assert.match(home, /<img class="hero__image" src="\.\/assets\/header\.jpg" alt="A competition robot on the playing field"/);
+  assert.match(css, /\.hero__image\s*\{[^}]*object-fit:\s*cover\s*;[^}]*object-position:\s*top left\s*;/);
   const footer = home.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/)?.[1];
   assert.ok(footer);
   assert.match(footer, /<h2 class="site-footer__partners-heading">Thank you to our supporters<\/h2>\s*<nav class="site-footer__partners"/);
@@ -186,7 +188,7 @@ test('renders all routes, assets, current events, news, escaped content and data
   assert.ok(js.includes('data-home-event-list'));
   assert.ok(js.includes('data-event-league-filter'));
   assert.equal(await read('assets/florida-counties.svg'), await fs.readFile(path.join(__dirname, '../static/florida-counties.svg'), 'utf8'));
-  for (const asset of ['ftc.svg', 'partners/rtx.svg',
+  for (const asset of ['header.jpg', 'ftc.svg', 'partners/rtx.svg',
     'partners/visit-central-florida.svg', 'partners/infinity-insurance-agency.svg']) {
     assert.deepEqual(await fs.readFile(path.join(dir, 'assets', asset)),
       await fs.readFile(path.join(__dirname, '../static', asset)));
