@@ -36,6 +36,14 @@ function fixture() {
       { code: 'EX', name: '<Example League>', remote: false, location: 'Central Florida',
         stats: { event_count: 2, team_count: 12 } },
     ] },
+    teams: { teams: [
+      { number: 1234, name: 'Team <One>', url: 'https://example.com/team/1234',
+        location: { city: 'Tampa' }, league: { code: 'EX', name: '<Example League>' } },
+      { number: 20, name: 'Unaffiliated', url: 'https://example.com/team/20',
+        location: null, league: null },
+      { number: 101, name: 'Another team', url: 'https://example.com/team/101',
+        location: { city: 'Orlando' }, league: { code: 'EX', name: '<Example League>' } },
+    ] },
   };
 }
 
@@ -101,8 +109,8 @@ test('renders all routes, assets, current events, news, escaped content and data
   const data = fixture();
   await renderSite(data, dir);
   const read = file => fs.readFile(path.join(dir, file), 'utf8');
-  const [home, leagues, events, css, js, hash] = await Promise.all([
-    read('index.html'), read('leagues/index.html'), read('events/index.html'),
+  const [home, leagues, events, teams, css, js, hash] = await Promise.all([
+    read('index.html'), read('leagues/index.html'), read('events/index.html'), read('teams/index.html'),
     read('assets/site.css'),
     read('assets/site.js'), read('.data-hash'),
   ]);
@@ -133,6 +141,17 @@ test('renders all routes, assets, current events, news, escaped content and data
   }
   assert.ok(events.indexOf('Statewide Event') < events.indexOf('Regional Event'));
   assert.ok(!events.includes('Older Event'));
+  for (const text of ['href="../teams/"', 'aria-current="page">Teams',
+    'data-team-controls hidden', 'value="league:EX">&lt;Example League&gt;',
+    'value="unassigned">No league assigned', 'data-team-league="unassigned"',
+    'href="https://example.com/team/1234"', 'Team &lt;One&gt;', 'Tampa · &lt;Example League&gt;']) {
+    assert.ok(teams.includes(text), text);
+  }
+  assert.ok(home.includes('href="./teams/"'));
+  assert.ok(teams.indexOf('#20') < teams.indexOf('#101'));
+  assert.ok(teams.indexOf('#101') < teams.indexOf('#1234'));
+  assert.deepEqual(data.teams.teams.map(team => team.number), [1234, 20, 101]);
+  assert.equal((teams.match(/value="league:EX"/g) || []).length, 1);
   assert.ok(css.includes('.hero'));
   assert.ok(js.includes('data-home-event-list'));
   assert.ok(js.includes('data-event-league-filter'));
@@ -342,6 +361,7 @@ test('empty collections show empty states and plural league count', async t => {
   data.events.events = [];
   data.news.news = [];
   data.leagues.leagues = [];
+  data.teams.teams = [];
   await renderSite(data, dir);
   assert.match(await fs.readFile(path.join(dir, 'index.html'), 'utf8'), /<dt>Local leagues<\/dt><dd>2<\/dd>/);
   assert.match(await fs.readFile(path.join(dir, 'index.html'), 'utf8'), /There is no news available yet/);
@@ -349,6 +369,9 @@ test('empty collections show empty states and plural league count', async t => {
   assert.match(events, /Event information is not available yet/);
   assert.doesNotMatch(events, /data-event-controls/);
   assert.match(await fs.readFile(path.join(dir, 'leagues/index.html'), 'utf8'), /League information is not available yet/);
+  const teams = await fs.readFile(path.join(dir, 'teams/index.html'), 'utf8');
+  assert.match(teams, /Team information is not available yet/);
+  assert.doesNotMatch(teams, /data-team-controls|data-team-list/);
 });
 
 test('invalid required data fails explicitly', async t => {
@@ -359,6 +382,9 @@ test('invalid required data fails explicitly', async t => {
   data.seasons.seasons = [{ year: 2026 }];
   data.events.events = null;
   await assert.rejects(renderSite(data, dir), /did not contain a 'events' list/);
+  data.events.events = [];
+  data.teams.teams = null;
+  await assert.rejects(renderSite(data, dir), /did not contain a 'teams' list/);
 });
 
 test('hash command reads the same snapshot used by rendering', async t => {

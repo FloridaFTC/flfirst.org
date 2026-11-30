@@ -149,3 +149,27 @@ if (eventList) {
   renderEvents();
   controls.hidden = false;
 }
+
+const teamList = document.querySelector("[data-team-list]");
+if (teamList) {
+  const controls = document.querySelector("[data-team-controls]");
+  const leagueFilter = controls.querySelector("[data-team-league-filter]");
+  const cards = Array.from(teamList.querySelectorAll("[data-team-card]"));
+  const status = document.querySelector("[data-team-filter-status]");
+  const emptyState = document.querySelector("[data-team-filter-empty]");
+
+  const filterTeams = () => {
+    let visibleCount = 0;
+    cards.forEach((card) => {
+      const visible = leagueFilter.value === "" || card.dataset.teamLeague === leagueFilter.value;
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+    status.textContent = `Showing ${visibleCount} of ${cards.length} teams.`;
+    emptyState.hidden = visibleCount > 0;
+  };
+
+  leagueFilter.addEventListener("change", filterTeams);
+  filterTeams();
+  controls.hidden = false;
+}

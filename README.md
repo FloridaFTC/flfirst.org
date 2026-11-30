@@ -4,9 +4,9 @@ The site is built with Node.js and Nunjucks, then deployed to GitHub Pages by
 GitHub Actions. In the repository's Pages settings, select **GitHub Actions**
 as the build and deployment source.
 
-The build fetches the seasons, region, news, events, and leagues APIs
+The build fetches the seasons, region, news, events, leagues, and teams APIs
 from `ftcregion.com` and combines their JSON responses under the keys
-`seasons`, `region`, `news`, `events`, and `leagues`. Nunjucks renders the pages at
+`seasons`, `region`, `news`, `events`, `leagues`, and `teams`. Nunjucks renders the pages at
 build time. If the APIs require bearer-token authentication, set the repository
 secret `DATA_API_TOKEN`; otherwise it can be omitted.
 
@@ -23,18 +23,20 @@ JSON and hashes a compact representation with object keys sorted. When a build
 is needed, it renders the templates using the same fetched snapshot and deploys
 the generated `docs/` artifact without committing it to
 the repository. The hash preserves the source array order; event and news lists
-are sorted by their dates and league cards by name for display.
+are sorted by their dates, league cards by name, and teams by number for display.
 
-The generated site uses directory-based routes: `/`, `/leagues/`, and `/events/`.
+The generated site uses directory-based routes: `/`, `/leagues/`, `/events/`, and `/teams/`.
 Nunjucks renders pages and copies shared CSS and
 JavaScript from `static/` into `docs/assets/`. The build fetches and hashes
-season, region, news, event, and league data; templates render the pages and
+season, region, news, event, league, and team data; templates render the pages and
 content at build time. Lightweight browser JavaScript selects the next
 Monday–Sunday event week on the homepage. On the full schedule, visitors can
 filter by league and view events by date (with completed events separated) or
 by league (with statewide events first). Dates are evaluated in Florida time;
 multi-day events remain upcoming through their final day. Without JavaScript,
 the complete schedule remains available in date order.
+The team directory can also be filtered by league, including teams without a
+league assignment. Without JavaScript, the complete directory remains visible.
 New API content appears after the next
 build, while the date-based views advance as dates pass.
 

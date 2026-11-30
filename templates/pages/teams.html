@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Teams | Florida FTC{% endblock %}
+{% block description %}Browse Florida FIRST Tech Challenge teams by league.{% endblock %}
+
+{% block content %}
+  <section class="section section--dark page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--light">Team directory</p>
+      <h1>Meet the Teams</h1>
+      <p class="lede lede--dark">Here are the teams registered for the current season.</p>
+      {% if teams|length %}
+        <div class="event-controls" data-team-controls hidden>
+          <div class="event-filter">
+            <label for="team-league-filter">Filter by league</label>
+            <select id="team-league-filter" data-team-league-filter>
+              <option value="">All leagues</option>
+              {% for league in team_leagues %}
+                <option value="league:{{ league.code }}">{{ league.name }}</option>
+              {% endfor %}
+              {% if has_unassigned_teams %}<option value="unassigned">No league assigned</option>{% endif %}
+            </select>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+  <section class="section" aria-label="Team directory">
+    <div class="container">
+      {% if teams|length %}
+        <p class="event-status" data-team-filter-status role="status" aria-live="polite"></p>
+        <ul class="team-list" data-team-list>
+          {% for team in teams %}
+            <li class="team-list__item" data-team-card data-team-league="{% if team.league %}league:{{ team.league.code }}{% else %}unassigned{% endif %}">
+              <a class="team-list__link" href="{{ team.url }}">
+                <span class="team-list__number">#{{ team.number }}</span>
+                <span class="team-list__name">{{ team.name }}</span>
+                <span class="team-list__detail">{% if team.location.city %}{{ team.location.city }} · {% endif %}{% if team.league %}{{ team.league.name }}{% else %}No league assigned{% endif %}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="empty-state" data-team-filter-empty hidden>No teams match this league.</p>
+      {% else %}
+        <p class="empty-state">Team information is not available yet.</p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

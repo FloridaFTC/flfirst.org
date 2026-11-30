@@ -449,6 +449,15 @@ time { font-variant-numeric: tabular-nums; }
 .event-filter select:hover { border-color: var(--orange-hi); }
 .empty-state { padding: 1.2rem; border-radius: 0.7rem; color: var(--ink-soft); background: var(--mist); }
 
+.team-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0.6rem; padding: 0; list-style: none; }
+.team-list__item[hidden] { display: none; }
+.team-list__link { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.1rem 0.8rem; height: 100%; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 0.7rem; color: var(--ink); background: #fff; }
+.team-list__link:hover { border-color: var(--orange-deep); text-decoration: none; }
+.team-list__link:hover .team-list__name { color: var(--orange-deep); text-decoration: underline; }
+.team-list__number { grid-row: span 2; color: var(--orange-deep); font-weight: 700; }
+.team-list__name { font-weight: 700; overflow-wrap: anywhere; }
+.team-list__detail { color: var(--ink-soft); font-size: 0.84rem; overflow-wrap: anywhere; }
+
 .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .news-card { display: flex; flex-direction: column; align-items: flex-start; }
 .news-card__date { color: var(--orange-deep); font-size: 0.82rem; font-weight: 700; }

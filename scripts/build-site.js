@@ -13,11 +13,13 @@ const API_ENDPOINTS = {
   news: 'https://ftcregion.com/api/r/fl/news',
   events: 'https://ftcregion.com/api/r/fl/events',
   leagues: 'https://ftcregion.com/api/r/fl/leagues',
+  teams: 'https://ftcregion.com/api/r/fl/teams',
 };
 const PAGES = {
   'index.html': '.',
   'leagues.html': 'leagues',
   'events.html': 'events',
+  'teams.html': 'teams',
 };
 
 function isObject(value) {
@@ -115,6 +117,7 @@ async function renderSite(data, outputDir) {
   const news = collectionItems(data.news, 'news');
   const leagues = collectionItems(data.leagues, 'leagues');
   const allEvents = collectionItems(data.events, 'events');
+  const teams = [...collectionItems(data.teams, 'teams')].sort((a, b) => a.number - b.number);
   if (!isObject(data.region) || !isObject(data.region.stats)) {
     throw new Error("Region API data did not contain a 'stats' object.");
   }
@@ -132,6 +135,10 @@ async function renderSite(data, outputDir) {
     .sort((a, b) => compareStrings(a.name.toLowerCase(), b.name.toLowerCase()));
   const eventLeagues = [...new Set(events.map(event => event.league?.name || 'Statewide'))]
     .sort((a, b) => compareStrings(a.toLowerCase(), b.toLowerCase()));
+  const teamLeagues = [...new Map(teams.filter(team => team.league)
+    .map(team => [team.league.code, team.league])).values()]
+    .sort((a, b) => compareStrings(a.name.toLowerCase(), b.name.toLowerCase()));
+  const hasUnassignedTeams = teams.some(team => !team.league);
   const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(path.join(ROOT, 'templates')), {
     autoescape: true,
     throwOnUndefined: false,
@@ -150,6 +157,7 @@ async function renderSite(data, outputDir) {
     await fs.mkdir(pageDir, { recursive: true });
     const html = env.render(`pages/${template}`, {
       events, leagues: mappedLeagues, news: latestNews, event_leagues: eventLeagues,
+      teams, team_leagues: teamLeagues, has_unassigned_teams: hasUnassignedTeams,
       region: data.region, stats, current_season: currentSeason,
       league_count: stats.league_count,
       league_word: stats.league_count === 1 ? 'league' : 'leagues',
