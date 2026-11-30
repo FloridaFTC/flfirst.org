@@ -39,7 +39,24 @@
       {% block content %}{% endblock %}
     </main>
     <footer class="site-footer">
-      <div class="container site-footer__inner">
+      <div class="container site-footer__partners-wrap">
+        <h2 class="site-footer__partners-heading">Thank you to our supporters</h2>
+        <nav class="site-footer__partners" aria-label="Program and partner organizations">
+          <a class="site-footer__partner" href="https://www.firstinspires.org/programs/ftc/" target="_blank" rel="noopener">
+            <img src="{{ page_dir }}/assets/ftc.svg" alt="FIRST Tech Challenge">
+          </a>
+          <a class="site-footer__partner" href="https://www.firstinspires.org/programs/ftc/game-and-season#widget_1752167856927" target="_blank" rel="noopener">
+            <img src="{{ page_dir }}/assets/partners/rtx.svg" alt="RTX">
+          </a>
+          <a class="site-footer__partner" href="https://docs.flfirst.org/sponsors/visit-central-florida/" target="_blank" rel="noopener">
+            <img src="{{ page_dir }}/assets/partners/visit-central-florida.svg" alt="Visit Central Florida">
+          </a>
+          <a class="site-footer__partner" href="https://docs.flfirst.org/sponsors/infinity-insurance-agency/" target="_blank" rel="noopener">
+            <img src="{{ page_dir }}/assets/partners/infinity-insurance-agency.svg" alt="Infinity Insurance Agency">
+          </a>
+        </nav>
+      </div>
+      <div class="container site-footer__inner site-footer__sitemap">
         <a class="brand brand--footer" href="{{ page_dir }}/">
           <span>Florida <em>FIRST</em> Tech Challenge</span>
         </a>
@@ -47,8 +64,10 @@
           <a href="{{ page_dir }}/leagues/">Leagues</a>
           <a href="{{ page_dir }}/events/">Events</a>
           <a href="{{ page_dir }}/teams/">Teams</a>
-          <a href="https://docs.flfirst.org" target="_blank" rel="noopener">Program guides</a>
+          <a href="https://docs.flfirst.org" target="_blank" rel="noopener">Guides</a>
         </nav>
+      </div>
+      <div class="container site-footer__note">
         <p><a href="https://www.firstinspires.org/" target="_blank" rel="noopener">Learn about FIRST</a></p>
       </div>
     </footer>

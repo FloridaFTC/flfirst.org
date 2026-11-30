@@ -94,3 +94,6 @@ without assumptions about a specific repository or hosting path.
 Use the official Florida and FIRST resources for changing requirements.
 Preserve distinct team/league/event information and linked official guidance.
 When changing photos, confirm media release permission for students.
+When a new season begins, check the RTX footer link in `templates/base.html`:
+FIRST may change its season page or the generated anchor for the RTX
+partnership section. Update the link and its rendering test if needed.

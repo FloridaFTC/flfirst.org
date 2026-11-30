@@ -119,6 +119,31 @@ test('renders all routes, assets, current events, news, escaped content and data
     'href="./assets/site.css"', 'Season Update', 'Regional Event', 'data-home-event-card']) {
     assert.ok(home.includes(text), text);
   }
+  const footer = home.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/)?.[1];
+  assert.ok(footer);
+  assert.match(footer, /<h2 class="site-footer__partners-heading">Thank you to our supporters<\/h2>\s*<nav class="site-footer__partners"/);
+  assert.equal((footer.match(/class="site-footer__partner"/g) || []).length, 4);
+  assert.match(css, /\.site-footer__partner\s*\{[^}]*background:\s*transparent\s*;/);
+  for (const text of ['site-footer__partners', 'site-footer__sitemap', 'site-footer__note',
+    'src="./assets/ftc.svg"', 'src="./assets/partners/rtx.svg"',
+    'src="./assets/partners/visit-central-florida.svg"',
+    'src="./assets/partners/infinity-insurance-agency.svg"',
+    'href="https://www.firstinspires.org/programs/ftc/"',
+    'href="https://www.firstinspires.org/programs/ftc/game-and-season#widget_1752167856927"',
+    'href="https://docs.flfirst.org/sponsors/visit-central-florida/"',
+    'href="https://docs.flfirst.org/sponsors/infinity-insurance-agency/"',
+    'href="./leagues/"', 'href="./events/"', 'href="./teams/"',
+    'Learn about FIRST']) {
+    assert.ok(footer.includes(text), text);
+  }
+  assert.ok(footer.indexOf('site-footer__partners') < footer.indexOf('site-footer__sitemap'));
+  assert.ok(footer.indexOf('site-footer__sitemap') < footer.indexOf('site-footer__note'));
+  for (const html of [leagues, events, teams]) {
+    assert.equal((html.match(/class="site-footer__partner"/g) || []).length, 4);
+    assert.ok(html.includes('src="../assets/ftc.svg"'));
+    assert.ok(html.includes('src="../assets/partners/visit-central-florida.svg"'));
+    assert.ok(html.includes('src="../assets/partners/infinity-insurance-agency.svg"'));
+  }
   assert.ok(home.indexOf('Season Update') < home.indexOf('Old news'));
   for (const text of ['&lt;Example League&gt;', 'Florida league areas by county',
     'href="../assets/florida-counties.svg"', '2025 areas', 'with subsequent updates', 'Shared, unaffiliated, and unlisted counties are gray',
@@ -159,6 +184,11 @@ test('renders all routes, assets, current events, news, escaped content and data
   assert.ok(js.includes('data-home-event-list'));
   assert.ok(js.includes('data-event-league-filter'));
   assert.equal(await read('assets/florida-counties.svg'), await fs.readFile(path.join(__dirname, '../static/florida-counties.svg'), 'utf8'));
+  for (const asset of ['ftc.svg', 'partners/rtx.svg',
+    'partners/visit-central-florida.svg', 'partners/infinity-insurance-agency.svg']) {
+    assert.deepEqual(await fs.readFile(path.join(dir, 'assets', asset)),
+      await fs.readFile(path.join(__dirname, '../static', asset)));
+  }
   assert.equal(hash, `${dataHash(data)}\n`);
   assert.equal(await read('.nojekyll'), '');
   await assert.rejects(fs.stat(path.join(dir, 'app.js')), { code: 'ENOENT' });
